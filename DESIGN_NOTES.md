@@ -665,3 +665,88 @@ Mechanics-level throughout, original implementations, standing fence.
   is close to the only full proof; expect this shelf to grow.
 - Everything else above is deep-benched: multiple proven exemplars
   exist per primitive and were trimmed to the best.
+
+## 2026-12-20 — The house editor: in-game, multiplayer, indefinite, cloud-saved
+
+Verbatim (Robert, main chat, Dec 20, 2026, 01:17 EST):
+
+> bobsgameweb editor should be in-game and multiplayer and able to edit a
+> players house indefinitely and save in cloud to their account
+
+Recorded as four hard requirements:
+
+1. **IN-GAME** — house editing lives inside the game client and world,
+   not as a separate dashboard tool. The player enters their house in
+   `WorldScene` and edits it there.
+2. **MULTIPLAYER** — multiple players are present in the same house
+   session, live, and can edit together subject to permissions.
+3. **INDEFINITE EDITING** — no session cap and no build-window limit.
+   The house persists across sessions as an ongoing, revisable place.
+4. **CLOUD SAVE TO ACCOUNT** — house state saves server-side, bound to
+   the player's authenticated account. localStorage or a local file is
+   not an implementation of this requirement.
+
+### Dashboard boundary (recorded with the directive)
+
+The Dashboard Creation Studio is not the house editor's home. It stays
+the launch and administration surface for canonical/shared content —
+Custom Game Editor, World Database Editor, Sprite Studio, Event Sheets,
+Cutscene Editor, Game Sequence Editor, and the read-only Map Preview.
+It may link to "Enter My House," but it does not become a second house
+editor and house state is not edited dashboard-side. The in-game house
+mode is the single house-editing surface.
+
+### Current-state audit (Dec 20, 2026; facts, not the directive)
+
+- `HousingSystem` exists only as an in-memory furniture/property model.
+  It is not wired into `WorldScene`, has no persistence, and imposes
+  furniture caps (20 / 50 / 150 by house type). Those caps conflict with
+  the indefinite-editing requirement; the new house model must not reuse
+  them as player-facing build limits.
+- `MapEditor` already emits collaborative `editorAction` paint events,
+  but it is orphaned, seeds dummy data, is not a house editor, and is
+  not the in-game surface for this directive. Its operation vocabulary
+  may inform the house protocol; the editor itself is not the deliverable.
+- The server's current `editorAction` handler only relays an action to
+  other sockets in a puzzle room. It does not authenticate the actor,
+  check house permission, sequence edits, or persist them.
+- World multiplayer already has the beginnings of house-session
+  presence: Socket.io map rooms (`joinMap`), `playerMove`, and remote
+  player rendering in `WorldScene`.
+- The server does persist characters, achievements, and emulator states
+  as JSON files, but identity is a client-supplied `profileId` / name.
+  The `profileId` is generated and stored in localStorage; there is no
+  authenticated account/session system behind it. That is not yet
+  "save in cloud to their account" in the sense of this directive.
+- The existing global `saveMap` / `/maps/:id` paths overwrite shared
+  canonical map files and have no per-account authorization. They must
+  not be used as house persistence.
+
+### Agreed technical reading for the build plan (interpretation)
+
+- A player's house is a **per-account instance**, not an edit to a
+  shared canonical map. It is created from a template interior and
+  stored as a house document: template id, revision, tile overrides,
+  placed furniture / entity records, house settings, memberships, and
+  timestamps.
+- Simultaneous edits reconcile by **server-sequenced operations**: the
+  server is the authority, assigns each accepted operation the next
+  house revision, and broadcasts operations in that total order.
+  Operations carry unique ids and target unique tile/entity ids; when
+  two accepted operations touch the same target, the later server order
+  wins for that target. Clients may apply optimistically, but a rejected
+  operation triggers resync from the server snapshot / operation tail.
+  No CRDT is needed for this model.
+- Roles are **owner**, **editor** (invited by the owner; may visit and
+  edit), and **visitor** (may enter, walk, and chat; edit operations are
+  rejected server-side). The owner controls invitations and role changes.
+- Save points are: on accepted operation batches (debounced autosave),
+  on a periodic snapshot while editing, on leave / disconnect handling,
+  and on explicit Save. Load points are: account sign-in, first house
+  creation if none exists, and entering the house (snapshot plus any
+  operations after that snapshot revision).
+- Because authenticated accounts do not exist yet, the account backend
+  is part of this directive's scope: account identity, server-side
+  sessions, house storage, membership / permission checks, and
+  authorization tests that prove one account cannot load or edit
+  another account's house.
