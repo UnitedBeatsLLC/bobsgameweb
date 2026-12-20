@@ -412,6 +412,21 @@ Read as two entries:
 
 Mechanics-level, original implementation, standing fence.
 
+## 2026-12-19 — gamelib: "Lost My Marbles"
+
+Verbatim (Robert, main chat, Dec 19, 2026, ~19:13 EST):
+
+> whoops i lost my marbles: the game, the movie, the show, the livestream
+
+- **"Lost My Marbles"** — filed in the marble family alongside its
+  stream/spectacle branch (Jelle's Marble Runs, Marbles on Stream,
+  "Ryan's Marbles"), exactly as Robert named it: a cross-media marble
+  concept spanning four forms — **the game, the movie, the show, the
+  livestream**. No mechanics or further details are in the record, so
+  none are invented here.
+
+Mechanics-level, original implementation, standing fence.
+
 ## 2026-12-19 — Multiplayer design primitives: PvP & co-op catalog
 
 Tasking (Robert, main chat, Dec 19, 2026, ~02:47 EST), verbatim:
