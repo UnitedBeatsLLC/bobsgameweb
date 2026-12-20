@@ -629,6 +629,16 @@ export class MainMenuScene extends Scene {
 				prefetch: () => void import("./CutsceneEditorScene"),
 			},
 			{
+				label: "Map Preview",
+				tier: 'advanced',
+				description: "Visit any room in the world, then come back",
+				tooltip:
+					"Preview Room: pick any of the game's real maps and step into it live through the same door transition the game itself uses. An exit banner at the top of the screen returns you to where you were.",
+				section: "editors",
+				action: () => this.openMapPreview(),
+				prefetch: () => void import("./MapPreviewScene"),
+			},
+			{
 				label: "Game Sequence Editor",
 				tier: 'advanced',
 				description: "Chain custom puzzle stages into gauntlets",
@@ -2277,6 +2287,18 @@ export class MainMenuScene extends Scene {
 			this.app,
 			new CutsceneEditorScene({
 				name: "cutscene-editor",
+				app: this.app,
+				camera: this.camera ?? undefined,
+			}),
+		);
+	}
+
+	private async openMapPreview(): Promise<void> {
+		const { MapPreviewScene } = await import("./MapPreviewScene");
+		SceneTransition.pushWithFade(
+			this.app,
+			new MapPreviewScene({
+				name: "map-preview",
 				app: this.app,
 				camera: this.camera ?? undefined,
 			}),

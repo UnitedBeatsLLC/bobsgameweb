@@ -162,6 +162,11 @@ export class LegacyMapLoader {
 		return Object.keys(MAP_FILE_MAP).length;
 	}
 
+	/** Load the manifest (idempotent) so name/metadata lookups are populated. */
+	static async ensureManifestLoaded(): Promise<void> {
+		await ensureManifest();
+	}
+
 	static toMapData(legacy: RealMapJSON): MapData {
 		const w = legacy.width;
 		const h = legacy.height;

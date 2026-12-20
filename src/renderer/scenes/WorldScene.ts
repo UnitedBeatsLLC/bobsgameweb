@@ -58,6 +58,19 @@ import { LightComponent } from "../engine/ecs/components/LightComponent";
 import { ParticleSystem } from "../engine/ecs/systems/ParticleSystem";
 import { ParticleComponent } from "../engine/ecs/components/ParticleComponent";
 import { TouchControls } from "../ui/TouchControls";
+import {
+	clearMapPreview,
+	consumeMapPreviewRequest,
+	endPreviewNavigation,
+	beginPreviewNavigation,
+	getMapPreviewReturnPoint,
+	hideMapPreviewBanner,
+	isMapPreviewActive,
+	saveMapPreviewReturnPoint,
+	setActivePreviewMap,
+	shouldAutoEndPreview,
+	showMapPreviewBanner,
+} from "../engine/map/MapPreview";
 import { Localization, type Language } from "../../shared/Localization";
 // Easing - reserved for future use
 import { networkManager } from "../puzzle";
@@ -155,6 +168,12 @@ export class WorldScene extends Scene {
 	private currentMapName: string = "";
 	private mapTransitioning: boolean = false;
 	private fadeOverlay: Graphics | null = null;
+	/** ECS ids of the current map's door and torch entities. Unlike NPCs
+	 * they are NOT registered in map.entities, so changeMap must remove
+	 * them itself — otherwise they leak across every map change, and the
+	 * doors' sprites (destroyed with the old map's container) make
+	 * RenderSystem throw on the dead sprite. */
+	private mapScopedEntityIds: number[] = [];
 	private roomBanner: Text | null = null;
 	private roomBannerTimer: number = 0;
 	private interactionHint: Text | null = null;
@@ -578,6 +597,13 @@ export class WorldScene extends Scene {
 		console.log(
 			`[WorldScene] Map loaded: ${this.currentMapName} (${this.map?.data.widthTiles1X}x${this.map?.data.heightTiles1X}), spawn: (${this.map?.data.defaultSpawnX},${this.map?.data.defaultSpawnY}), zoom: ${this.camera?.zoom}`,
 		);
+		// Map Preview handoff: the dashboard replaced this scene, so a
+		// visit request is consumed here at the end of create() (the
+		// onResume path covers a world that was merely paused instead).
+		const previewTarget = consumeMapPreviewRequest();
+		if (previewTarget) {
+			void this.beginMapPreview(previewTarget);
+		}
 	}
 	// ============================================================
 	// Legacy map loading
@@ -749,6 +775,7 @@ export class WorldScene extends Scene {
 
 		for (const door of doorList) {
 			const entity = this.world.createEntity();
+			this.mapScopedEntityIds.push(entity);
 			const transform = new TransformComponent();
 
 			// The door graph coordinates often point at a wall tile (839)
@@ -1244,6 +1271,78 @@ export class WorldScene extends Scene {
 		this.camera.zoom = this.map.data.isOutside ? 2.0 : 3.0;
 	}
 	/**
+	 * Preview Room: when the world resumes (dashboard closed), consume a
+	 * pending Map Preview request left by the picker scene.
+	 */
+	public onResume(): void {
+		super.onResume();
+		const target = consumeMapPreviewRequest();
+		if (target) {
+			void this.beginMapPreview(target);
+		}
+	}
+
+	/**
+	 * Preview Room: teleport the player into `target` through the normal
+	 * changeMap transition, saving the current spot as the return point
+	 * (first preview only — chained previews keep the original). The
+	 * preview only becomes "active" (banner shown) if the map actually
+	 * loaded; a failed load leaves no banner and no stranded state.
+	 */
+	private async beginMapPreview(target: string): Promise<void> {
+		const psc = this.world.getComponent(
+			(this as any).playerEntityId,
+			"Sprite",
+		) as SpriteComponent | undefined;
+		saveMapPreviewReturnPoint({
+			map: this.currentMapName,
+			x: psc?.sprite?.x ?? 0,
+			y: psc?.sprite?.y ?? 0,
+		});
+		// Arrive at the map's own default spawn (the walkable door spawn
+		// the loader computed), not (0,0) — (0,0) is void on most maps
+		// and changeMap's nearest-walkable search can't always rescue it.
+		let spawnX = 0;
+		let spawnY = 0;
+		const legacy = await LegacyMapLoader.fetchByName(target);
+		if (legacy) {
+			const data = LegacyMapLoader.toMapData(legacy);
+			spawnX = (data.defaultSpawnX ?? 0) * WorldScene.TILE_PX;
+			spawnY = (data.defaultSpawnY ?? 0) * WorldScene.TILE_PX;
+		}
+		beginPreviewNavigation();
+		try {
+			await this.changeMap(target, spawnX, spawnY);
+		} finally {
+			endPreviewNavigation();
+		}
+		if (this.currentMapName === target) {
+			setActivePreviewMap(target);
+			showMapPreviewBanner(target, () => {
+				void this.exitMapPreview();
+			});
+		} else if (!isMapPreviewActive()) {
+			// First preview attempt failed to load: nothing to exit from.
+			clearMapPreview();
+		}
+	}
+
+	/** Preview Room: walk the player back to the saved return point. */
+	private async exitMapPreview(): Promise<void> {
+		const rp = getMapPreviewReturnPoint();
+		clearMapPreview();
+		hideMapPreviewBanner();
+		if (rp && rp.map && rp.map !== this.currentMapName) {
+			beginPreviewNavigation();
+			try {
+				await this.changeMap(rp.map, rp.x, rp.y);
+			} finally {
+				endPreviewNavigation();
+			}
+		}
+	}
+
+	/**
 	 * Called by TeleportSystem when the player steps on a door/warp entity.
 	 * Loads the destination map and moves the player.
 	 */
@@ -1253,6 +1352,13 @@ export class WorldScene extends Scene {
 		targetY: number,
 	): Promise<void> {
 		if (this.mapTransitioning) return;
+		// Preview Room: walking through a door mid-preview ends the
+		// preview session (the preview's own begin/exit teleports set the
+		// navigation flag and skip this).
+		if (shouldAutoEndPreview()) {
+			clearMapPreview();
+			hideMapPreviewBanner();
+		}
 		this.mapTransitioning = true;
 		console.log(
 			`[WorldScene] changeMap: "${mapId}" at (${targetX}, ${targetY})`,
@@ -1267,7 +1373,7 @@ export class WorldScene extends Scene {
 		// (which also blocked every future door). The finally below is the single
 		// place that reveals + unlocks, guaranteed on every path.
 		try {
-		// Clean up old map entities (doors, NPCs, torches) - keep only player
+		// Clean up old map entities (NPCs, props) - keep only player
 		if (this.map) {
 			for (const entity of [...this.map.entities]) {
 				const entityId = (entity as any).id;
@@ -1286,6 +1392,22 @@ export class WorldScene extends Scene {
 			}
 			this.map.entities = [];
 		}
+		// Doors and torches are created straight into the ECS world and
+		// are NOT in map.entities, so the loop above never removed them.
+		// They leaked on every map change — and the doors' sprites, which
+		// live in the old map's entity layer, were destroyed with that
+		// container while the entities lived on, making RenderSystem
+		// throw on the dead sprite (and the dead sprite could be re-added
+		// into the new map's entity layer, blacking out its render).
+		for (const scopedId of this.mapScopedEntityIds) {
+			const scopedSprite = this.world.getComponent(scopedId, "Sprite") as
+				| SpriteComponent
+				| undefined;
+			if (scopedSprite?.sprite?.parent)
+				scopedSprite.sprite.parent.removeChild(scopedSprite.sprite);
+			this.world.removeEntity(scopedId);
+		}
+		this.mapScopedEntityIds = [];
 		// Show loading text for large maps
 		const loadingText = new Text({
 			text: "Loading...",
@@ -2408,6 +2530,7 @@ export class WorldScene extends Scene {
 		// Create light entities at torch positions
 		for (const pos of torchPositions) {
 			const entity = this.world.createEntity();
+			this.mapScopedEntityIds.push(entity);
 			const transform = new TransformComponent();
 			transform.x = pos.x;
 			transform.y = pos.y;

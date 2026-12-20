@@ -24,7 +24,7 @@ export class RenderSystem extends System {
     for (const [entityId, components] of entities) {
       const transform = components.get('Transform') as TransformComponent;
       const spriteComp = components.get('Sprite') as SpriteComponent;
-      if (transform && spriteComp && spriteComp.sprite) {
+      if (transform && spriteComp && spriteComp.sprite && !spriteComp.sprite.destroyed) {
         const s = spriteComp.sprite;
         if (!s.parent) {
           this.stage.addChild(s);
