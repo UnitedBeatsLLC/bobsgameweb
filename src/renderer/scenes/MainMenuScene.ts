@@ -37,6 +37,11 @@ import { Scene, type SceneConfig } from "../state/Scene";
 import { SceneTransition } from "../state/SceneTransition";
 import { FFTVisualizer } from "../ui/FFTVisualizer";
 import { ToastManager } from "../ui/ToastManager";
+import {
+	getWeatherRequest,
+	nextWeatherType,
+	requestWeather,
+} from "../engine/graphics/WorldWeather";
 import { Tooltip } from "../ui/Tooltip";
 
 // ============================================================
@@ -797,6 +802,19 @@ export class MainMenuScene extends Scene {
 						ToastManager.showInfo("ADVANCED mode: Extras revealed. Display Mode flips back to SIMPLE.");
 					}
 					this.buildLayout();
+				},
+			},
+			{
+				label: "Weather \u2014 Rain \u21c4 Snow \u21c4 Storm \u21c4 Clear",
+				description: "Drive the world's weather: rain with splashes, drifting snow, lightning storms, or clear skies.",
+				tooltip:
+					"The world weather system: rain streaks + splash ripples, snow that drifts and settles, storm lightning \u2014 each with its own light dimming. Applies on exterior maps; the world picks the change up immediately. The classic default is rain.",
+				section: "system",
+				tier: "parity",
+				action: () => {
+					const next = nextWeatherType(getWeatherRequest().type);
+					requestWeather(next, 1);
+					ToastManager.showInfo(`Weather: ${next.toUpperCase()} \u2014 step outside to see it.`);
 				},
 			},
 			{

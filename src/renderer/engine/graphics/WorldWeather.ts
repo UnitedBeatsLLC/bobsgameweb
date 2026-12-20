@@ -27,8 +27,10 @@ export type WorldWeatherType = "clear" | "rain" | "snow" | "storm";
 // Control handoff (dashboard / scripts -> WorldScene)
 // ---------------------------------------------------------------------------
 
-let desiredType: WorldWeatherType = "clear";
-let desiredIntensity = 1;
+// The game's classic exterior look is rain — start there so exteriors
+// look as they always did until someone drives the weather elsewhere.
+let desiredType: WorldWeatherType = "rain";
+let desiredIntensity = 0.8;
 let requestVersion = 0;
 
 export function requestWeather(type: WorldWeatherType, intensity = 1): void {
@@ -117,8 +119,8 @@ export class WorldWeatherLayer {
 	private dimG = new Graphics(); // mood dim
 	private flashG = new Graphics(); // lightning flash
 
-	private type: WorldWeatherType = "clear";
-	private intensity = 1;
+	private type: WorldWeatherType = "rain";
+	private intensity = 0.8;
 	private width = 1280;
 	private height = 720;
 	private time = 0;

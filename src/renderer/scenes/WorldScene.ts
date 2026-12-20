@@ -15,6 +15,13 @@ import { SpriteComponent } from "../engine/ecs/components/SpriteComponent";
 import { BehaviorComponent } from "../engine/ecs/components/BehaviorComponent";
 import type { PathfindingComponent } from "../engine/ecs/components/PathfindingComponent";
 import { CombatComponent } from "../engine/ecs/components/CombatComponent";
+import { NeuroComponent } from "../engine/ecs/components/NeuroComponent";
+import {
+	WorldWeatherLayer,
+	getWeatherRequest,
+	requestWeather,
+	type WorldWeatherType,
+} from "../engine/graphics/WorldWeather";
 import { QuestComponent } from "../engine/ecs/components/QuestComponent";
 import { InventoryComponent } from "../engine/ecs/components/InventoryComponent";
 import type { ShopComponent } from "../engine/ecs/components/ShopComponent";
@@ -184,7 +191,21 @@ export class WorldScene extends Scene {
 	private footstepIndex: number = 0;
 	private _ambientMusic: AmbientMusicGenerator = new AmbientMusicGenerator();
 	private weatherContainer: Container | null = null;
-	private rainDrops: { x: number; y: number; speed: number }[] = [];
+	// Weather / health / neurochemistry wiring (art & effects cycle)
+	private weatherLayer: WorldWeatherLayer | null = null;
+	private weatherAppliedVersion = -1;
+	private hpBarG: Graphics | null = null;
+	private neuroText: Text | null = null;
+	private neuroHudCache = "";
+	private damageFlashG: Graphics | null = null;
+	private damageFlashAlpha = 0;
+	private apiDamageFlash = false;
+	private moodOverlayG: Graphics | null = null;
+	private moodOverlayTimer = 0;
+	private prevHudHp = -1;
+	private prevHudGold = -1;
+	private vitalsRegenAcc = 0;
+	private blackoutInProgress = false;
 	private isExteriorMap: boolean = false;
 	private isPaused: boolean = false;
 	private pauseCursor = 0;
@@ -518,6 +539,7 @@ export class WorldScene extends Scene {
 		const playerCombat = new CombatComponent();
 		playerCombat.isPlayer = true;
 		this.world.addComponent(playerEntity, playerCombat);
+		this.world.addComponent(playerEntity, new NeuroComponent());
 		const playerQuests = new QuestComponent();
 		this.world.addComponent(playerEntity, playerQuests);
 		const playerInv = new InventoryComponent();
@@ -1665,7 +1687,7 @@ export class WorldScene extends Scene {
 		this.container.addChild(this.vignetteOverlay);
 
 		const bg = new Graphics();
-		bg.roundRect(0, 0, 280, 80, 10);
+		bg.roundRect(0, 0, 280, 162, 10);
 		bg.fill({ color: 0x000000, alpha: 0.6 });
 		bg.stroke({ color: 0x3366ff, width: 2 });
 		this.hudContainer.addChild(bg);
@@ -1675,18 +1697,39 @@ export class WorldScene extends Scene {
 			fontWeight: "bold",
 		});
 		this.hpText = new Text({ text: "HP: 100/100", style });
-		this.hpText.position.set(15, 10);
+		this.hpText.position.set(15, 8);
+		// HP bar under the HP text (hand-drawn to match the panel;
+		// fill color follows the fraction: green / amber / red).
+		this.hpBarG = new Graphics();
+		this.hpBarG.position.set(15, 30);
+		this.hudContainer.addChild(this.hpBarG);
 		this.goldText = new Text({
 			text: "GOLD: $19.99",
 			style: { fill: "#ffd700", fontSize: 16, fontWeight: "bold" },
 		});
-		this.goldText.position.set(15, 35);
+		this.goldText.position.set(15, 44);
 		this.mapNameText = new Text({
 			text: this.currentMapName,
 			style: { fill: "#88ccff", fontSize: 14, fontWeight: "bold" },
 		});
-		this.mapNameText.position.set(15, 58);
-		this.hudContainer.addChild(this.hpText, this.goldText, this.mapNameText);
+		this.mapNameText.position.set(15, 64);
+		// Neurochemistry + mood readout: three meter bars and the
+		// derived mood (label + face), refreshed by updateHud().
+		this.neuroText = new Text({
+			text: "",
+			style: { fill: "#cfd8dc", fontSize: 12, fontFamily: "monospace", lineHeight: 16 },
+		});
+		this.neuroText.position.set(15, 84);
+		this.hudContainer.addChild(this.hpText, this.goldText, this.mapNameText, this.neuroText);
+
+		// Fullscreen presentation overlays: mood grade (under) and the
+		// damage flash (over). Both sit above the world, below the HUD.
+		this.moodOverlayG = new Graphics();
+		this.moodOverlayG.zIndex = 9970;
+		this.container.addChild(this.moodOverlayG);
+		this.damageFlashG = new Graphics();
+		this.damageFlashG.zIndex = 9980;
+		this.container.addChild(this.damageFlashG);
 
 		// =========================================================================
 		// Quick-Access Consolidated Dashboard HUD Pill
@@ -1698,7 +1741,7 @@ export class WorldScene extends Scene {
 		//       (Puzzle modes, Editors, Multiplayer, Settings, Server Controls)
 		//       discoverable in 1 click without hunting through the ESC menu.
 		const dashBtn = new Container();
-		dashBtn.position.set(0, 86);
+		dashBtn.position.set(0, 168);
 		dashBtn.eventMode = "static";
 		dashBtn.cursor = "pointer";
 
@@ -1932,8 +1975,63 @@ export class WorldScene extends Scene {
 		);
 		if (combat && this.hpText)
 			this.hpText.text = `HP: ${combat.hp}/${combat.maxHp}`;
+		if (combat && this.hpBarG) {
+			const frac = combat.maxHp > 0 ? combat.hp / combat.maxHp : 0;
+			const color = frac > 0.5 ? 0x37c978 : frac > 0.25 ? 0xe8a33d : 0xd84040;
+			this.hpBarG.clear();
+			this.hpBarG.roundRect(0, 0, 250, 9, 4).fill({ color: 0x1a1a2e, alpha: 0.9 });
+			if (frac > 0) {
+				this.hpBarG.roundRect(0, 0, Math.max(4, 250 * frac), 9, 4).fill({ color });
+			}
+			this.hpBarG.roundRect(0, 0, 250, 9, 4).stroke({ color: 0x666688, width: 1 });
+		}
 		if (inv && this.goldText)
 			this.goldText.text = `GOLD: $${inv.gold.toFixed(2)}`;
+		// --- Health / neurochemistry delta hooks -------------------
+		// Damage that did NOT come through damagePlayer() (i.e. battle
+		// damage, which BattleScene writes straight to the component)
+		// still gets its flash + adrenaline spike here, by delta.
+		const neuro = this.world.getComponent<NeuroComponent>(
+			(this.world as any).playerEntityId,
+			"Neuro",
+		);
+		if (combat) {
+			if (this.prevHudHp >= 0 && combat.hp < this.prevHudHp) {
+				const drop = this.prevHudHp - combat.hp;
+				if (!this.apiDamageFlash) {
+					this.damageFlashAlpha = Math.min(0.5, 0.22 + drop * 0.012);
+					neuro?.bump("adrenaline", Math.min(30, 8 + drop * 0.8));
+				}
+				this.apiDamageFlash = false;
+			}
+			if (combat.hp <= 0 && !this.blackoutInProgress) {
+				void this.handleBlackout();
+			}
+			this.prevHudHp = combat.hp;
+		}
+		if (inv) {
+			if (this.prevHudGold >= 0 && inv.gold > this.prevHudGold) {
+				// Reward: gold gained feeds dopamine.
+				neuro?.bump("dopamine", Math.min(12, inv.gold - this.prevHudGold));
+			}
+			this.prevHudGold = inv.gold;
+		}
+		if (neuro && combat && this.neuroText) {
+			const bar = (v: number) => {
+				const filled = Math.round((v / 100) * 10);
+				return "▓".repeat(filled) + "░".repeat(10 - filled);
+			};
+			const mood = neuro.mood(combat.maxHp > 0 ? combat.hp / combat.maxHp : 0);
+			const lines =
+				`SER ${bar(neuro.serotonin)} ${Math.round(neuro.serotonin)}\n` +
+				`DOP ${bar(neuro.dopamine)} ${Math.round(neuro.dopamine)}\n` +
+				`ADR ${bar(neuro.adrenaline)} ${Math.round(neuro.adrenaline)}\n` +
+				`MOOD: ${mood.label} ${mood.face}`;
+			if (lines !== this.neuroHudCache) {
+				this.neuroHudCache = lines;
+				this.neuroText.text = lines;
+			}
+		}
 		if (this.mapNameText)
 			this.mapNameText.text = WorldScene.friendlyMapName(
 				this.currentMapName || "",
@@ -2090,45 +2188,195 @@ export class WorldScene extends Scene {
 			this.activatePauseOption(this.pauseCursor);
 		}
 	}
+	/**
+	 * Weather: the WorldWeatherLayer replaces the old inline rain (80
+	 * hand-drawn streaks, rain-only, always on). The layer renders rain
+	 * + splashes, snow + accumulation, and storm lightning, each with
+	 * its own light dimming. The dashboard Weather card and scripts
+	 * drive it through requestWeather(); this polls the request version
+	 * and applies changes. Weather shows on exterior maps only (the
+	 * vignette covers interiors), as before.
+	 */
 	private updateWeather(dt: number): void {
-		if (!this.isExteriorMap || !this.weatherContainer) return;
-		// Create rain drops if needed
-		if (this.rainDrops.length === 0) {
-			for (let i = 0; i < 80; i++) {
-				this.rainDrops.push({
-					x: Math.random() * this.width,
-					y: Math.random() * this.height,
-					speed: 300 + Math.random() * 200,
-				});
-			}
+		if (!this.weatherContainer || !this.weatherLayer) return;
+		const req = getWeatherRequest();
+		if (req.version !== this.weatherAppliedVersion) {
+			this.weatherAppliedVersion = req.version;
+			this.weatherLayer.setWeather(req.type, req.intensity);
 		}
-		const g = this.weatherContainer.children[0] as any;
-		if (!g) return;
-		g.clear();
-		// Update and draw rain
-		for (const drop of this.rainDrops) {
-			drop.y += drop.speed * dt;
-			drop.x -= 30 * dt; // Slight wind
-			if (drop.y > this.height) {
-				drop.y = -10;
-				drop.x = Math.random() * this.width;
-			}
-			if (drop.x < 0) drop.x = this.width;
-			g.moveTo(drop.x, drop.y);
-			g.lineTo(drop.x - 1, drop.y + 8);
-			g.stroke({ color: 0x8899bb, width: 1, alpha: 0.4 });
-		}
+		this.weatherContainer.visible = this.isExteriorMap;
+		if (this.isExteriorMap) this.weatherLayer.update(dt);
 	}
+
+	/** Drive the world weather (dashboard card, scripts, cutscenes). */
+	public setWeather(type: WorldWeatherType, intensity = 1): void {
+		requestWeather(type, intensity);
+	}
+
 	private createWeatherOverlay(): void {
 		if (this.weatherContainer) {
 			this.weatherContainer.destroy({ children: true });
 		}
 		this.weatherContainer = new Container();
 		this.weatherContainer.zIndex = 9990;
-		const g = new Graphics();
-		this.weatherContainer.addChild(g);
+		this.weatherLayer = new WorldWeatherLayer();
+		this.weatherLayer.resize(this.width, this.height);
+		const req = getWeatherRequest();
+		this.weatherLayer.setWeather(req.type, req.intensity);
+		this.weatherAppliedVersion = req.version;
+		this.weatherContainer.addChild(this.weatherLayer.container);
 		this.container.addChild(this.weatherContainer);
 	}
+	// ============================================================
+	// Health + neurochemistry: the gameplay-facing API and the
+	// per-frame vitals tick.
+	// ============================================================
+
+	/**
+	 * Damage the player through the health system (defense applies).
+	 * Fires the damage flash and the adrenaline spike. Returns the HP
+	 * actually lost. Battles write the shared CombatComponent directly
+	 * (BattleScene), and updateHud's delta hook covers those too.
+	 */
+	public damagePlayer(amount: number): number {
+		const combat = this.world.getComponent<CombatComponent>(
+			(this.world as any).playerEntityId,
+			"Combat",
+		);
+		if (!combat || combat.isDead) return 0;
+		const lost = combat.damage(amount);
+		if (lost > 0) {
+			this.damageFlashAlpha = Math.min(0.5, 0.22 + lost * 0.012);
+			this.apiDamageFlash = true;
+			const neuro = this.world.getComponent<NeuroComponent>(
+				(this.world as any).playerEntityId,
+				"Neuro",
+			);
+			neuro?.bump("adrenaline", Math.min(28, 8 + lost * 0.8));
+			neuro?.bump("dopamine", -3);
+		}
+		return lost;
+	}
+
+	/** Heal the player through the health system. Returns HP gained. */
+	public healPlayer(amount: number): number {
+		const combat = this.world.getComponent<CombatComponent>(
+			(this.world as any).playerEntityId,
+			"Combat",
+		);
+		if (!combat) return 0;
+		const gained = combat.heal(amount);
+		if (gained > 0) {
+			const neuro = this.world.getComponent<NeuroComponent>(
+				(this.world as any).playerEntityId,
+				"Neuro",
+			);
+			neuro?.bump("dopamine", 3);
+			neuro?.bump("serotonin", 1);
+		}
+		return gained;
+	}
+
+	/**
+	 * Death consequence: at 0 HP the player blacks out — chemistry
+	 * spikes, HP revives at half, and the player wakes at the current
+	 * map's default spawn. Guarded so it fires once per death.
+	 */
+	private async handleBlackout(): Promise<void> {
+		if (this.blackoutInProgress) return;
+		this.blackoutInProgress = true;
+		try {
+			const combat = this.world.getComponent<CombatComponent>(
+				(this.world as any).playerEntityId,
+				"Combat",
+			);
+			if (!combat || combat.hp > 0) return;
+			const neuro = this.world.getComponent<NeuroComponent>(
+				(this.world as any).playerEntityId,
+				"Neuro",
+			);
+			neuro?.bump("adrenaline", 30);
+			neuro?.bump("serotonin", -8);
+			combat.revive(0.5);
+			this.showDialogue("You blacked out… and woke up back here, patched up.");
+			const spawnX = (this.map?.data.defaultSpawnX ?? 0) * WorldScene.TILE_PX;
+			const spawnY = (this.map?.data.defaultSpawnY ?? 0) * WorldScene.TILE_PX;
+			if (this.currentMapName && !this.mapTransitioning) {
+				await this.changeMap(this.currentMapName, spawnX, spawnY);
+			} else if (this.playerTransform) {
+				this.playerTransform.x = spawnX;
+				this.playerTransform.y = spawnY;
+			}
+		} finally {
+			this.blackoutInProgress = false;
+		}
+	}
+
+	/**
+	 * Per-frame vitals: advance the neurochemistry dynamics, rest
+	 * regeneration indoors (+1 HP/s and a gentle serotonin settle —
+	 * the out-of-battle healing path), decay the damage flash, and
+	 * grade the scene by mood (low valence cools the frame, high
+	 * arousal warms it — subtle, capped).
+	 */
+	private updateVitals(dt: number): void {
+		const combat = this.world.getComponent<CombatComponent>(
+			(this.world as any).playerEntityId,
+			"Combat",
+		);
+		const neuro = this.world.getComponent<NeuroComponent>(
+			(this.world as any).playerEntityId,
+			"Neuro",
+		);
+		if (!combat) return;
+		const hpFraction = combat.maxHp > 0 ? combat.hp / combat.maxHp : 0;
+		neuro?.update(dt, hpFraction);
+
+		this.vitalsRegenAcc += dt;
+		if (this.vitalsRegenAcc >= 1) {
+			this.vitalsRegenAcc = 0;
+			if (!this.isExteriorMap && !combat.isDead && combat.hp > 0 && combat.hp < combat.maxHp) {
+				combat.heal(1);
+				if (neuro && neuro.serotonin < 60) neuro.bump("serotonin", 0.5);
+			}
+		}
+
+		if (this.damageFlashG) {
+			if (this.damageFlashAlpha > 0) {
+				this.damageFlashAlpha = Math.max(0, this.damageFlashAlpha - dt * 1.8);
+			}
+			this.damageFlashG.clear();
+			if (this.damageFlashAlpha > 0.003) {
+				this.damageFlashG
+					.rect(0, 0, this.width, this.height)
+					.fill({ color: 0xd84040, alpha: this.damageFlashAlpha * 0.55 });
+			}
+		}
+
+		this.moodOverlayTimer += dt;
+		if (this.moodOverlayG && neuro && this.moodOverlayTimer >= 0.25) {
+			this.moodOverlayTimer = 0;
+			const mood = neuro.mood(hpFraction);
+			let color = 0x000000;
+			let alpha = 0;
+			if (mood.valence < 40) {
+				color = 0x2a3a5f;
+				alpha = ((40 - mood.valence) / 40) * 0.13;
+			}
+			if (mood.arousal > 65) {
+				const a = ((mood.arousal - 65) / 35) * 0.1;
+				if (a > alpha) {
+					color = 0x402020;
+					alpha = a;
+				}
+			}
+			this.moodOverlayG.clear();
+			if (alpha > 0.003) {
+				this.moodOverlayG.rect(0, 0, this.width, this.height).fill({ color, alpha });
+			}
+		}
+	}
+
 	private updateMinimap(): void {
 		if (!this.minimapGraphics || !this.playerTransform || !this.map) return;
 		const totalTiles = this.map.data.widthTiles1X * this.map.data.heightTiles1X;
@@ -2366,6 +2614,13 @@ export class WorldScene extends Scene {
 	}
 	public startBattle(npcEntityId: number): void {
 		AchievementManager.incrementStat("battlesStarted");
+		// Fight-or-flight: entering a battle spikes adrenaline.
+		const neuro = this.world.getComponent<NeuroComponent>(
+			(this.world as any).playerEntityId,
+			"Neuro",
+		);
+		neuro?.bump("adrenaline", 25);
+		neuro?.bump("dopamine", 2);
 		const playerCombat = this.world.getComponent<CombatComponent>(
 			(this.world as any).playerEntityId,
 			"Combat",
@@ -3556,6 +3811,7 @@ export class WorldScene extends Scene {
 			}
 		}
 		this.updateWeather(dt);
+		this.updateVitals(dt);
 		this.updateHud();
 		this.updateDebugHud();
 		this.saveTimer += dt;
