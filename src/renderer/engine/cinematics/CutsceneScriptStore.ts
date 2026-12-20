@@ -49,6 +49,7 @@ export const CUTSCENE_COMMAND_TYPES: CutsceneCommand["type"][] = [
 	"hide_sprite",
 	"parallel",
 	"end",
+	"neuro_bump",
 ];
 
 /** The two stock stage actors every new script starts with. */
@@ -82,6 +83,7 @@ export function sampleCutsceneScript(): CutsceneScript {
 				},
 			},
 			{ type: "shake", params: { amount: 3, duration: 0.3 } },
+			{ type: "neuro_bump", params: { meter: "adrenaline", amount: 15 } },
 			{ type: "dialogue", params: { speaker: "", text: "* Edit this script, then press Preview. *", color: 0xaaddff } },
 			{ type: "end", params: {} },
 		],

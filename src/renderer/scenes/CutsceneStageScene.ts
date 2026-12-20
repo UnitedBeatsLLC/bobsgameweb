@@ -105,6 +105,9 @@ export class CutsceneStageScene extends Scene<CutsceneStageConfig> {
 				this.flags.set(name, value);
 				this.logEvent(`⚑ flag ${name} = ${value}`);
 			},
+			onNeuroBump: (meter, amount) => {
+				this.logEvent(`🧪 ${meter} ${amount >= 0 ? "+" : ""}${amount} (script hook — lands on the player's NeuroComponent in the world)`);
+			},
 		});
 	}
 

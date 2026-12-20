@@ -87,6 +87,10 @@ const PARAM_FIELDS: Record<string, FieldSpec[]> = {
 	hide_sprite: [{ key: "id", label: "Character", kind: "character" }],
 	parallel: [],
 	end: [],
+	neuro_bump: [
+		{ key: "meter", label: "Meter (serotonin / dopamine / adrenaline)", kind: "text" },
+		{ key: "amount", label: "Amount (+/-)", kind: "number" },
+	],
 };
 
 const DEFAULT_PARAMS: Record<string, Record<string, unknown>> = {
@@ -105,6 +109,7 @@ const DEFAULT_PARAMS: Record<string, Record<string, unknown>> = {
 	hide_sprite: { id: "hero" },
 	parallel: {},
 	end: {},
+	neuro_bump: { meter: "adrenaline", amount: 10 },
 };
 
 function summarize(cmd: CutsceneCommand): string {
@@ -132,6 +137,8 @@ function summarize(cmd: CutsceneCommand): string {
 			return `amount ${p.amount ?? 5}, ${p.duration ?? 0.5}s`;
 		case "set_flag":
 			return `${p.name} = ${p.value !== false}`;
+		case "neuro_bump":
+			return `${p.meter ?? "adrenaline"} ${(p.amount as number) >= 0 ? "+" : ""}${p.amount ?? 0}`;
 		case "if_flag":
 			return `if ${p.name} → #${p.trueBranch} else #${p.falseBranch}`;
 		case "parallel":

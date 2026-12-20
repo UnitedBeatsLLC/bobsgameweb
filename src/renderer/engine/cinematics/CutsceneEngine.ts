@@ -20,7 +20,8 @@ import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 export interface CutsceneCommand {
     type: 'dialogue' | 'move_camera' | 'move_character' | 'wait' | 'fade'
         | 'play_music' | 'play_sfx' | 'shake' | 'set_flag' | 'if_flag'
-        | 'set_position' | 'show_sprite' | 'hide_sprite' | 'parallel' | 'end';
+        | 'set_position' | 'show_sprite' | 'hide_sprite' | 'parallel' | 'end'
+        | 'neuro_bump';
     params: Record<string, unknown>;
     children?: CutsceneCommand[]; // for if_flag, parallel
 }
@@ -74,6 +75,7 @@ export class CutsceneEngine {
     private onPlaySFX: ((name: string) => void) | null = null;
     private onGetFlag: ((name: string) => boolean) | null = null;
     private onSetFlag: ((name: string, value: boolean) => void) | null = null;
+    private onNeuroBump: ((meter: string, amount: number) => void) | null = null;
 
     private width: number;
     private height: number;
@@ -392,6 +394,20 @@ export class CutsceneEngine {
                 this.processNextCommand();
                 break;
 
+            case 'neuro_bump':
+                // Neurochemistry hook: scripts can raise/lower the
+                // player's serotonin/dopamine/adrenaline. The host
+                // decides what it lands on (the world applies it to the
+                // player's NeuroComponent; the test stage logs it).
+                if (this.onNeuroBump) {
+                    this.onNeuroBump(
+                        cmd.params.meter as string,
+                        (cmd.params.amount as number) ?? 0,
+                    );
+                }
+                this.processNextCommand();
+                break;
+
             case 'if_flag': {
                 const flagName = cmd.params.name as string;
                 const flagValue = this.onGetFlag ? this.onGetFlag(flagName) : false;
@@ -455,11 +471,13 @@ export class CutsceneEngine {
         onPlaySFX?: (name: string) => void;
         onGetFlag?: (name: string) => boolean;
         onSetFlag?: (name: string, value: boolean) => void;
+        onNeuroBump?: (meter: string, amount: number) => void;
     }): void {
         this.onPlayMusic = callbacks.onPlayMusic ?? null;
         this.onPlaySFX = callbacks.onPlaySFX ?? null;
         this.onGetFlag = callbacks.onGetFlag ?? null;
         this.onSetFlag = callbacks.onSetFlag ?? null;
+        this.onNeuroBump = callbacks.onNeuroBump ?? null;
     }
 
     get active(): boolean { return this.isActive; }
