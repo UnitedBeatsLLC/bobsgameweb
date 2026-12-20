@@ -93,7 +93,10 @@ import { getArrivalPosition, getMapDoors, getInboundConnections } from "../engin
 import { TilesetBuilder } from "../engine/map/TilesetBuilder";
 import { RealTileset } from "../engine/map/RealTileset";
 import { SpriteAtlas } from "../engine/map/SpriteAtlas";
-import { registerDoorSprites } from "../engine/map/DoorSpriteGenerator";
+import {
+	registerDoorSprites,
+	doorRenderOffsetTiles,
+} from "../engine/map/DoorSpriteGenerator";
 import {
 	loadGameScript,
 	getNPCDialogue,
@@ -963,10 +966,15 @@ export class WorldScene extends Scene {
 			// path reads it to identify the sprite source on save/load. Adding the field
 			// via structural widening avoids changing the shared component interface.
 			(spriteComp as unknown as { assetId?: string }).assetId = spriteName;
-			// Render the door panel 1 tile lower than the threshold anchor
-			// (Robert's ruling, Dec 15 2026). Visual only: the entity transform
-			// (and thus the TeleportSystem warp trigger) does not move.
-			spriteComp.renderOffsetY = WorldScene.TILE_PX * 2;
+			// Render offset is PER-FACING (Robert, Dec 20 2026): the Dec 15/16
+			// +2-tile shift was calibrated on an up-facing door and applied to
+			// all doors; down-facing doors ended up two tiles too low while
+			// up-facing doors are perfect. doorRenderOffsetTiles() holds the
+			// rule (Down = 0, Up/Left/Right = 2, verified per-facing with
+			// renders). Visual only: the entity transform (and thus the
+			// TeleportSystem warp trigger) does not move.
+			spriteComp.renderOffsetY =
+				WorldScene.TILE_PX * doorRenderOffsetTiles(spriteName);
 			this.world.addComponent(entity, spriteComp);
 
 			// Alternate debug trigger-bounds indicator (toggled via F2 hit-layer debug mode).

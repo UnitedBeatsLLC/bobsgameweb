@@ -127,6 +127,31 @@ function drawDoorFrame(palette: DoorPalette): HTMLCanvasElement {
  * with ["Down","Closed","Idle"] or ["Up","Closed","Idle"] resolves to a valid
  * AnimatedSprite instead of falling through to the procedural Graphics fallback.
  */
+/**
+ * Render offset (in tiles, downward) for a door panel sprite, by facing.
+ *
+ * The sprite name carries the facing: Door<Down|Up|Left|Right>... — the
+ * wall of the current space the door sits in (Down = south wall,
+ * Up = north wall, Left = west wall, Right = east wall).
+ *
+ * History: the Dec 15/16 2026 fix applied +2 tiles to EVERY door,
+ * calibrated on an up-facing door. Robert, Dec 20 2026: down-facing
+ * doors are now "two tiles too low" while up-facing doors at the
+ * bottom of rooms are "perfect" — the +2 was right for Up and wrong
+ * for Down. Verified per-facing with renders on Dec 20 2026: Down
+ * panels at +2 hang past the south wall's base onto the outside strip
+ * (Yuu's Room, front door, hallway south doors); Up panels at +2 sit
+ * flush in the north wall (Parents' Room, hallway north doors);
+ * Left/Right panels at +2 sit flush in their side walls (Garage east
+ * door, Downstairs west door). So: Down = 0, everything else = 2.
+ * An unrecognized sprite name keeps the historical +2.
+ */
+export function doorRenderOffsetTiles(spriteName: string): number {
+	const m = /^Door(Down|Up|Left|Right)/.exec(spriteName);
+	if (!m) return 2;
+	return m[1] === "Down" ? 0 : 2;
+}
+
 export function registerDoorSprites(spriteAtlas: SpriteAtlas): void {
 	// SAFETY: SpriteAtlas stores `entries`, `frameCache`, and `animations` as
 	// private fields on the class. We widen to `unknown` then narrow to the
