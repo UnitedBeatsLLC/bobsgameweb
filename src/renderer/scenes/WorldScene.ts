@@ -41,6 +41,7 @@ import { ShopScene } from "./ShopScene";
 import { SkillTreeScene } from "./SkillTreeScene";
 import {
 	Sprite,
+	AnimatedSprite,
 	Graphics,
 	Texture,
 	Container,
@@ -96,6 +97,7 @@ import { SpriteAtlas } from "../engine/map/SpriteAtlas";
 import {
 	registerDoorSprites,
 	doorRenderOffsetTiles,
+	doorOpenPlan,
 } from "../engine/map/DoorSpriteGenerator";
 import {
 	loadGameScript,
@@ -189,6 +191,8 @@ export class WorldScene extends Scene {
 	private interactionHint: Text | null = null;
 	private debugHud: Text | null = null;
 	private _doorCooldown: number = 0;
+	/** True while a door's open frame is showing, before its warp fires. */
+	private doorOpenPending: boolean = false;
 	private controlsOverlay: Container | null = null;
 	private footstepTimer: number = 0;
 	private footstepIndex: number = 0;
@@ -1370,6 +1374,84 @@ export class WorldScene extends Scene {
 				endPreviewNavigation();
 			}
 		}
+	}
+
+	/**
+	 * Door use, with the open animation (Robert, Dec 21 2026: "wire the
+	 * door open animation — play the open frame, then warp").
+	 *
+	 * If the used door's sprite can play it (an AnimatedSprite with
+	 * the registered Closed/Open pair), the existing door animation
+	 * plays through and the warp fires when it completes (timed
+	 * fallback at DOOR_OPEN_MS).
+	 * Doors without an open frame (procedural Graphics fallback) warp
+	 * immediately, exactly as before. Re-entry while an opening is
+	 * pending (or a map transition is running) is ignored, so the two
+	 * door trigger paths (TeleportSystem + the proximity backup) can
+	 * both call this safely.
+	 */
+	public beginDoorTransition(
+		mapId: string,
+		targetX: number,
+		targetY: number,
+		doorEntityId?: number,
+	): void {
+		if (this.mapTransitioning || this.doorOpenPending) return;
+		const sprite =
+			doorEntityId !== undefined
+				? (this.world.getComponent(doorEntityId, "Sprite") as SpriteComponent | undefined)?.sprite
+				: this.nearestDoorSprite();
+		const plan = doorOpenPlan(sprite);
+		if (plan && sprite) {
+			// Play the door's EXISTING registered animation (the
+			// Closed/Open frame pair from registerDoorSprites — the
+			// animation that was always in the atlas registration,
+			// frozen at frame 0 until now). Non-looping: it plays
+			// closed -> open and the warp fires on completion, with a
+			// timed fallback in case the ticker is paused.
+			this.doorOpenPending = true;
+			const anim = sprite as AnimatedSprite;
+			let warped = false;
+			const fire = () => {
+				if (warped) return;
+				warped = true;
+				this.doorOpenPending = false;
+				void this.changeMap(mapId, targetX, targetY);
+			};
+			anim.loop = false;
+			anim.onComplete = fire;
+			if (typeof anim.gotoAndPlay === "function") {
+				anim.gotoAndPlay(0);
+			} else {
+				anim.gotoAndStop(plan.frame);
+			}
+			setTimeout(fire, plan.delayMs);
+		} else {
+			void this.changeMap(mapId, targetX, targetY);
+		}
+	}
+
+	/** Sprite of the door entity nearest the player (within 3 tiles), if any. */
+	private nearestDoorSprite(): Sprite | AnimatedSprite | null {
+		if (!this.playerTransform) return null;
+		let best: Sprite | AnimatedSprite | null = null;
+		let bestDist = WorldScene.TILE_PX * 3;
+		// Door entities are tracked in mapScopedEntityIds at creation.
+		for (const entityId of this.mapScopedEntityIds) {
+			if (!this.world.getComponent(entityId, "Teleport")) continue;
+			const transform = this.world.getComponent(entityId, "Transform") as TransformComponent | undefined;
+			const spriteComp = this.world.getComponent(entityId, "Sprite") as SpriteComponent | undefined;
+			if (!transform || !spriteComp?.sprite) continue;
+			const d = Math.hypot(
+				transform.x - this.playerTransform.x,
+				transform.y - this.playerTransform.y,
+			);
+			if (d < bestDist) {
+				bestDist = d;
+				best = spriteComp.sprite;
+			}
+		}
+		return best;
 	}
 
 	/**
@@ -3707,7 +3789,7 @@ export class WorldScene extends Scene {
 			// Cooldown to prevent immediate re-trigger on arrival
 			if (this._doorCooldown > 0) this._doorCooldown -= dt;
 
-			if (!this.mapTransitioning && this.map && this._doorCooldown <= 0) {
+			if (!this.mapTransitioning && !this.doorOpenPending && this.map && this._doorCooldown <= 0) {
 				const ptx = Math.floor(this.playerTransform.x / WorldScene.TILE_PX);
 				const pty = Math.floor(this.playerTransform.y / WorldScene.TILE_PX);
 				for (const door of this.map.data.doorDataList) {
@@ -3723,7 +3805,9 @@ export class WorldScene extends Scene {
 						);
 						const destX = (door.destinationX ?? 1) * WorldScene.TILE_PX;
 						const destY = (door.destinationY ?? 1) * WorldScene.TILE_PX;
-						this.changeMap(door.destinationMapName, destX, destY);
+						// Open animation first, then warp (Dec 21 2026) —
+						// beginDoorTransition finds the nearby door sprite.
+						this.beginDoorTransition(door.destinationMapName, destX, destY);
 						break;
 					}
 				}

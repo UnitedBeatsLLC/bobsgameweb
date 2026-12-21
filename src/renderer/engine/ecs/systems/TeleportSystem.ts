@@ -59,7 +59,13 @@ export class TeleportSystem extends System {
         console.log(`[TeleportSystem] Door "${teleport.targetMapId}" at (${doorX},${doorY})`);
         this.cooldown = 1000; // 1s cooldown
         const scene = (this as any).scene;
-        if (scene?.changeMap) {
+        // Door open animation first, then warp (Robert, Dec 21 2026):
+        // the scene plays the door's open frame before changing maps
+        // when the door has one. Scenes without the hook keep the
+        // direct warp.
+        if (scene?.beginDoorTransition) {
+          scene.beginDoorTransition(teleport.targetMapId, teleport.targetX, teleport.targetY, entityId);
+        } else if (scene?.changeMap) {
           scene.changeMap(teleport.targetMapId, teleport.targetX, teleport.targetY);
         }
         return;

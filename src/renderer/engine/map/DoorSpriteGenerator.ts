@@ -152,6 +152,30 @@ export function doorRenderOffsetTiles(spriteName: string): number {
 	return m[1] === "Down" ? 0 : 2;
 }
 
+/** Frame index of the OPEN door frame (frame 0 is Closed). */
+export const DOOR_OPEN_FRAME = 1;
+/** How long the open frame is shown before the warp fires (ms). */
+export const DOOR_OPEN_MS = 400;
+
+/**
+ * Door open-animation plan (Robert, Dec 21 2026: "wire the door open
+ * animation — play the open frame, then warp").
+ *
+ * Every registered door variant has 2 frames (0 = Closed, 1 = Open).
+ * When a door is used, its sprite shows the open frame for
+ * DOOR_OPEN_MS and only then does the warp happen. Returns the plan
+ * for a sprite that can actually play it (an AnimatedSprite with at
+ * least 2 frames), or null for anything else (e.g. the procedural
+ * Graphics fallback, which has no open frame — those doors warp
+ * immediately, exactly as before).
+ */
+export function doorOpenPlan(sprite: unknown): { frame: number; delayMs: number } | null {
+	const s = sprite as { totalFrames?: unknown; gotoAndStop?: unknown } | null;
+	if (!s || typeof s.gotoAndStop !== "function") return null;
+	if (typeof s.totalFrames !== "number" || s.totalFrames <= DOOR_OPEN_FRAME) return null;
+	return { frame: DOOR_OPEN_FRAME, delayMs: DOOR_OPEN_MS };
+}
+
 export function registerDoorSprites(spriteAtlas: SpriteAtlas): void {
 	// SAFETY: SpriteAtlas stores `entries`, `frameCache`, and `animations` as
 	// private fields on the class. We widen to `unknown` then narrow to the
