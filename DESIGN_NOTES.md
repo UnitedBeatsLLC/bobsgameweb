@@ -750,3 +750,30 @@ mode is the single house-editing surface.
   sessions, house storage, membership / permission checks, and
   authorization tests that prove one account cannot load or edit
   another account's house.
+
+## 2026-12-20 — Art style canon: the pixel art standard
+
+Verbatim (Robert, main chat, Dec 20, 2026, ~22:40 EST):
+
+> bob's game pixel art style i would describe as: cartoony with solid
+> black lines defining everything, but realism inside the cartoony,
+> less cartooney and more realistic style than earthbound
+
+This is the canonical style description for the game's pixel art —
+the reference standard art decisions are checked against. The three
+load-bearing elements, in Robert's own terms:
+
+1. **Cartoony forms** — shapes and proportions are cartoon-stylized.
+2. **Solid black lines defining everything** — every form is defined
+   by a solid black outline.
+3. **Realism inside the cartoony** — inside those cartoon outlines,
+   rendering (shading, texture, detail) is realistic, not flat
+   cartoon fill.
+
+The calibration point: **less cartoony and more realistic than
+EarthBound** — EarthBound is the nearest reference, and bob's game
+sits on the more-realistic side of it.
+
+Applies to: sprites, tiles, the door and house work, and any future
+asset-generation briefs. When an art decision is checked, it is
+checked against this entry.
