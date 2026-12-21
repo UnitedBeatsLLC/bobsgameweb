@@ -852,3 +852,48 @@ framing:
 Status: design direction for the lane to develop in stages. Nothing
 in this entry is claimed as implemented beyond the shipped pieces it
 explicitly cites.
+
+## 2026-12-20 — Map tools / graphics architecture: tiles AND full-screen pixel art
+
+Design direction (Robert, main chat, Dec 20, 2026, ~22:51 EST) —
+recorded for development, NOT shipped. It bears directly on the
+house-editor and map-tools work. Robert verbatim:
+
+> interesting pattern during development, going from tile-based
+> super-compressed 8bit/16bit graphics techniques to full screen
+> pixel art, map tools should be combination of both, can do tiles
+> and they just render out to full screen anyway since we are not
+> using tile based or tile accelerated systems, but let's still
+> honor it as a useful graphics technique and style, should be able
+> to make arbitrary sized tile stamps, tile sprites, repeating tile
+> patterns of any size, swap art from tilesets to sprites, and
+> tilesets need to be abstracted more instead of one giant tileset
+> it should be floating tilesets of arbitrary size that save down
+> into a single file format, almost like concepts of paging on
+> computers maybe idk
+
+Structured:
+
+1. **Both eras at once.** Map tools combine the tile-based,
+   super-compressed 8-bit/16-bit workflow with full-screen pixel
+   art. Tiles render out to full screen anyway — the target uses no
+   tile-based or tile-accelerated hardware — but tiles stay honored
+   as a useful graphics technique and as a style, not treated as a
+   hardware constraint to escape or a legacy to delete.
+2. **Arbitrary geometry.** The tools should support tile stamps of
+   arbitrary size, tile sprites, and repeating tile patterns of any
+   size; art should be able to swap between tilesets and sprites
+   (the same art usable either way).
+3. **Tileset abstraction — floating tilesets, paged.** Instead of
+   one giant tileset: floating tilesets of arbitrary size that save
+   down into a single file format. Robert's own analogy, recorded
+   with the direction: almost like the concepts of paging on
+   computers — tilesets as pages behind one saved format, referenced
+   and brought in as needed rather than one monolithic sheet.
+
+Where we stand today (fact, for the development stages to measure
+against): the live renderer still works from one large tileset /
+atlas and fixed-size tiles — i.e., the "one giant tileset" this
+direction moves away from. Nothing in this entry is implemented
+yet; it sets the architecture the map tools and the in-game house
+editor's art pipeline are to be developed toward.
