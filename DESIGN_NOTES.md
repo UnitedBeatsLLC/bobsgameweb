@@ -777,3 +777,78 @@ sits on the more-realistic side of it.
 Applies to: sprites, tiles, the door and house work, and any future
 asset-generation briefs. When an art decision is checked, it is
 checked against this entry.
+
+## 2026-12-20 — Neurochemistry battle system: serotonin is the magic meter; HP is a psyche-meter
+
+Design direction (Robert, main chat, Dec 20, 2026, ~22:42–22:43 EST,
+confirmed by his tap) — recorded for development, NOT a shipped
+feature. Robert's words across the exchange:
+
+> bob's game serotonin is magic power meter? interesting idea
+
+> if serotonin up magic abilities are greater, right? same concept
+> as zelda hearts almost
+
+> never thought of hp as psyche-meter but it makes sense
+
+Cross-reference: presentation of everything below answers to the
+art-style canon entry above (2026-12-20) — mood-driven palette and
+world effects, if adopted, render in that style.
+
+### 1. Serotonin is the magic power meter — three ways at once
+
+- **Pool** — casting spends serotonin. The cost is real: the crash
+  comes due after. Magic drawn against your own stability is a loan,
+  not a free resource.
+- **Potency** — magic strength scales with how full the meter sits,
+  and the special abilities exist only at the top of the meter.
+  Robert's canonical comparison: Zelda's full-hearts sword beams —
+  capability gated on being topped up. A half-full character can
+  cast; a topped-up character can do the things that are otherwise
+  impossible.
+- **Growth** — capacity can grow over the game (the heart-container
+  analog). Whatever raises the baseline in the story — people,
+  places, victories — raises max serotonin. Growth is earned through
+  the character's life, not bought as a stat.
+
+Regen and drain tie into systems already present in the design:
+sunlight, food, sleep, music, and friends restore serotonin;
+isolation and grind drain it.
+
+**Relation to what already shipped:** the neurochemistry layer in
+the live build (commits 204bbcea / 04bee61a, Dec 19, 2026 —
+SEROTONIN / DOPAMINE / ADRENALINE meters with distinct dynamics,
+derived MOOD in the HUD, gameplay-event hooks, cutscene `neuro_bump`)
+is the foundation. This direction PROMOTES that system: serotonin
+goes from a displayed mood input to the battle system's magic
+resource with pool / potency / growth semantics. It is not a new
+bolt-on and does not replace the shipped dynamics.
+
+**Open design question (Robert's, left open on purpose):** does low
+serotonin merely gate spells — or does it also bend the world
+(palette, dialogue, luck)? Recorded unanswered; a development-stage
+ruling, not a default either way.
+
+### 2. HP as psyche-meter
+
+HP = how much hurt the character can hold. The reframe, in Robert's
+framing:
+
+- **Damage** includes psyche wounds — rejection, shame, loneliness,
+  spirals — alongside physical harm. Both draw on the same pool of
+  how much a person can take.
+- **Armor** = boundaries and coping: what reduces incoming hurt is
+  the character's defenses in the psychological sense as much as
+  the physical.
+- **Healing** = care: sleep, food, a friend, a song. Recovery comes
+  from being cared for and caring for yourself, not only from
+  potions.
+- **Zero HP = breakdown, not death** — the character wakes somewhere
+  safe, having lost time and nerve. (Note: the live build's blackout
+  flow — revive at 50% at the current map's spawn with a "You
+  blacked out…" line, shipped Dec 19, 2026 — already leans this way;
+  this direction names the principle behind it.)
+
+Status: design direction for the lane to develop in stages. Nothing
+in this entry is claimed as implemented beyond the shipped pieces it
+explicitly cites.
