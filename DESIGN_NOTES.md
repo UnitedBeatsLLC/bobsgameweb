@@ -773,9 +773,20 @@ Mapped against the option lists as they were presented to him:
 - **R3 (first house scope) = C** — the GENERIC1 full house set
   (the multi-room layout), not the single apartment or the
   Yuu-style set.
-- **R4 (guest edit style) — NOT answered; still open.**
-- **R5 (invited entry while the owner is offline) — NOT answered;
-  still open.**
+- **R4 (guest edit style) = A** (Robert, Dec 20, 2026, ~23:54 EST)
+  — live direct editing: an invited editor's changes land
+  immediately, editing together in real time. Not proposal mode.
+- **R5 (invited entry while the owner is offline) = A** (Robert,
+  Dec 20, 2026, ~23:54 EST) — yes: the house is a persistent cloud
+  place; invited members come and go on their own time, whether or
+  not the owner is online. The house session does not require the
+  owner's presence.
+
+With R4 and R5 ruled, the R1–R5 set is COMPLETE: all three sign-in
+methods (R1), public visiting with invite-only editing (R2), the
+GENERIC1 full house set as the first house (R3), live direct
+co-editing for invited editors (R4), and persistent houses open to
+invited members while the owner is offline (R5).
 
 The remainder of Robert's message is separate design canon, filed
 in its own section below ("Characters and storylines") — its
