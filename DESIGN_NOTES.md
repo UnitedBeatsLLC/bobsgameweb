@@ -751,6 +751,37 @@ mode is the single house-editing surface.
   authorization tests that prove one account cannot load or edit
   another account's house.
 
+### Rulings on the plan's R1–R5 (Robert, Dec 20, 2026, ~23:53 EST)
+
+Robert's message verbatim:
+
+> r1 a,b,c r2 c r3 c, a and b are alternate-storyline playable
+> cutscene-puzzles that advance the story which you trigger by
+> accomplishing milestones, player can make own character need
+> player character editor, yuu is preset character with own
+> storyline but not everyone can be yuu! (haha)
+
+Mapped against the option lists as they were presented to him:
+
+- **R1 (account sign-in method) = A AND B AND C, together** —
+  (a) email magic link, (b) Google sign-in, and (c) username +
+  password are ALL supported sign-in methods. Not a pick-one: the
+  account system offers all three.
+- **R2 (who can enter a house by default) = C** — public visiting:
+  anyone may walk into a house; editing remains invite-only
+  (owner/editor roles as defined above).
+- **R3 (first house scope) = C** — the GENERIC1 full house set
+  (the multi-room layout), not the single apartment or the
+  Yuu-style set.
+- **R4 (guest edit style) — NOT answered; still open.**
+- **R5 (invited entry while the owner is offline) — NOT answered;
+  still open.**
+
+The remainder of Robert's message is separate design canon, filed
+in its own section below ("Characters and storylines") — its
+"a and b" are storyline options in his words and are NOT re-mapped
+onto R1–R3 here.
+
 ## 2026-12-20 — Art style canon: the pixel art standard
 
 Verbatim (Robert, main chat, Dec 20, 2026, ~22:40 EST):
@@ -920,3 +951,32 @@ atlas and fixed-size tiles — i.e., the "one giant tileset" this
 direction moves away from. Nothing in this entry is implemented
 yet; it sets the architecture the map tools and the in-game house
 editor's art pipeline are to be developed toward.
+
+## 2026-12-20 — Characters and storylines: own characters, Yuu is a preset
+
+Design canon (Robert, main chat, Dec 20, 2026, ~23:53 EST — same
+message as the house-editor R1–R3 rulings above). Robert verbatim:
+
+> a and b are alternate-storyline playable cutscene-puzzles that
+> advance the story which you trigger by accomplishing milestones,
+> player can make own character need player character editor, yuu
+> is preset character with own storyline but not everyone can be
+> yuu! (haha)
+
+Structured, in his framing:
+
+1. **Alternate-storyline playable cutscene-puzzles.** Options "a"
+   and "b" (storyline options, in Robert's words) are
+   alternate-storyline playable cutscene-puzzles: playable story
+   pieces — part cutscene, part puzzle — that ADVANCE the story,
+   and that the player triggers by accomplishing milestones. They
+   are earned story progression, not menu filler.
+2. **Players make their own character.** A player character editor
+   is needed: the player's character is their own creation, made in
+   an editor built for that purpose.
+3. **Yuu is a preset character with his own storyline — but not
+   everyone can be Yuu.** Yuu exists as a preset with a storyline of
+   his own; he is not the universal default, not a skin every player
+   wears. Robert's joke carries the ruling's emphasis: "(haha)" —
+   Yuu is a specific person in the world, and the player's own
+   character is somebody else.
