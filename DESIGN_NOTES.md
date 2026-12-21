@@ -991,3 +991,92 @@ Structured, in his framing:
    wears. Robert's joke carries the ruling's emphasis: "(haha)" —
    Yuu is a specific person in the world, and the player's own
    character is somebody else.
+
+## 2026-12-21 — gamelib proposals: category gaps + IRL subsystems (PROPOSALS, not canon)
+
+Filed by Robert's ruling (main chat, Dec 21, 2026, ~01:02 EST):
+"File the category gaps + IRL subsystems into the gamelib catalog
+as proposals." Source: the answer to Robert's Dec 20, 2026 question
+("what other game categories am i missing? what other irl
+subsystems can i add to bob's game that might be cool as pixel
+art?").
+
+**Every entry below is a PROPOSAL — a proposed catalog entry, not
+committed canon.** Same standing as the earlier proposed puzzle
+canon (Addendum 5): filed so the gaps are on the board, promotable
+to canon only by Robert's later word. Glosses are the source
+answer's own framings, kept brief.
+
+### Proposed category gaps (game categories the catalog lacks)
+
+- **Rhythm games** — PROPOSAL. Input timing windows, chart formats,
+  judgement primitives (DDR / IIDX / StepMania class).
+- **Factory automation** — PROPOSAL. Belts, inserters, ratios,
+  throughput as a provable system (Factorio-shaped).
+- **Farming / life sim (as its own category)** — PROPOSAL. The
+  seasonal-crop + town-relationship sim whole, beyond the existing
+  gathering & crafting families.
+- **City builder** — PROPOSAL.
+- **Tower defense** — PROPOSAL.
+- **Deckbuilder roguelike** — PROPOSAL.
+- **Bullet hell / shmup** — PROPOSAL.
+- **Stealth** — PROPOSAL.
+- **Immersive sim** — PROPOSAL.
+- **Horror** — PROPOSAL.
+- **Pinball** — PROPOSAL. A whole physics genre by itself.
+- **Fishing** — PROPOSAL (as a category of its own).
+- **Photography** — PROPOSAL. The category counts even where no
+  exemplar implementation is in hand.
+- **Social deduction** — PROPOSAL.
+- **Deduction / mystery** — PROPOSAL. The game as an argument you
+  prove (Obra Dinn class).
+- **Programming games (the family)** — PROPOSAL. Core War is
+  already catalog canon; the family around it is not.
+- **Skate** — PROPOSAL (THPS class).
+- **Virtual pet / raising sim** — PROPOSAL (as a category beyond
+  the evolution-wing exemplars already filed).
+- **Dating sim / visual novel** — PROPOSAL.
+- **Idle / incremental** — PROPOSAL.
+- **4X / grand strategy** — PROPOSAL.
+- **MOBA** — PROPOSAL.
+- **Extraction / battle-royale shapes** — PROPOSAL.
+- **Mech sim** — PROPOSAL.
+- **Train sim** — PROPOSAL.
+- **Casino / gambling systems** — PROPOSAL. Pure math primitives —
+  provability is their home turf.
+
+### Proposed IRL subsystems (real-life systems as pixel-art simulation)
+
+- **Basement systems** — PROPOSAL. Sump pump, furnace / HVAC, water
+  heater, septic / well — with failure states. (Source framing:
+  the sump pump during a storm power outage is a whole quest.)
+- **Weather as infrastructure** — PROPOSAL. Home weather station,
+  lake-effect snow, Great Lakes seiches, ice fishing season, maple
+  tapping, snow-day school closures cascading through NPC
+  schedules.
+- **The house as a machine** — PROPOSAL. Plumbing runs, electrical
+  circuits with breakers that trip, insulation and heating bills —
+  build mode with real systems under the walls. Rides the
+  house-editor work.
+- **Pirate radio / community TV** — PROPOSAL. A station with a
+  transmitter range map, a schedule grid, FCC risk, a printed
+  program guide; livesets as an in-world system.
+- **Soup kitchen / food bank** — PROPOSAL. Donation intake,
+  inventory spoilage, volunteer scheduling, the Saturday line —
+  Motown Soup as a playable logistics sim.
+- **Mushroom foraging + cultivation** — PROPOSAL. Seasonal fruiting
+  tied to the weather system, spore prints, contamination risk in
+  the grow tent.
+- **Print shop / zine / newspaper route** — PROPOSAL. Layout, press
+  runs, delivery routes.
+- **Transit** — PROPOSAL. Bus schedules NPCs actually obey, the
+  Mackinac ferry, Amtrak — a town whose timetable is real.
+- **Ham radio + BBS + dial-up** — PROPOSAL. Propagation by time of
+  day; a BBS with doors.
+- **Municipal layer** — PROPOSAL. Town hall, zoning board, jury
+  duty, voting, the water tower — the systems that make a simulated
+  town a society.
+- **Body systems past neurochemistry** — PROPOSAL. Sleep
+  architecture and dreams, immune system and getting sick
+  (illnesses spreading through town by contact), digestion, injury
+  and healing — the rest of the body, past the shipped mood layer.
