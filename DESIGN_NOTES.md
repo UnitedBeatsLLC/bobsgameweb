@@ -910,6 +910,9 @@ Structured:
    with the direction: almost like the concepts of paging on
    computers — tilesets as pages behind one saved format, referenced
    and brought in as needed rather than one monolithic sheet.
+   Provenance (Robert, Dec 20, 2026, ~22:59 EST): "i wanted to page
+   the tiles since 2007" — the paged/floating tileset idea is his
+   from 2007, long predating this write-up.
 
 Where we stand today (fact, for the development stages to measure
 against): the live renderer still works from one large tileset /
