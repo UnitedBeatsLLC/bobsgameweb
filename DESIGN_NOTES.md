@@ -824,10 +824,30 @@ goes from a displayed mood input to the battle system's magic
 resource with pool / potency / growth semantics. It is not a new
 bolt-on and does not replace the shipped dynamics.
 
-**Open design question (Robert's, left open on purpose):** does low
-serotonin merely gate spells — or does it also bend the world
-(palette, dialogue, luck)? Recorded unanswered; a development-stage
-ruling, not a default either way.
+**Open design question — ANSWERED (Robert, Dec 20, 2026, ~22:53
+EST):** low serotonin does not merely gate spells; it **bends the
+world**. Robert verbatim:
+
+> bend the world — grayer palette, harsher dialogue, worse luck —
+> the way it bends a day - interesting and i did think of 'madness
+> mode' before where you are so stressed everything is shaking and
+> distorted and static, but it's also kinda unnecessarily dramatic
+> and spooky but it's cool :)
+
+So, ruled: at low serotonin the world itself degrades with the
+character — **grayer palette, harsher dialogue, worse luck** — the
+way a bad day bends everything in it. The world-bending is a
+spectrum, and at its extreme end sits Robert's own earlier concept,
+recalled tonight:
+
+- **"Madness mode"** — at extreme stress, everything shaking,
+  distorted, and static. Filed as the extreme end of the same
+  world-bending spectrum, with Robert's ambivalence intact and
+  unedited: he calls it "kinda unnecessarily dramatic and spooky
+  but it's cool." It is a named concept on the spectrum, NOT a
+  committed feature; how far down the spectrum development goes
+  (palette/dialogue/luck only, or madness mode too) is a later
+  development-stage call.
 
 ### 2. HP as psyche-meter
 
