@@ -154,6 +154,18 @@
         <a href="https://github.com/UnitedBeatsLLC/bobsgameweb">bobsgameweb on GitHub</a>
         — the web version's source repository.
       </p>
+    <section class="megamix" style="max-width:860px;margin:2.5rem auto;padding:0 1rem;text-align:center">
+<h2 style="margin-bottom:.5rem">The Suno Psytrance Megamix</h2>
+<p style="margin-top:0">35 generic tracks at 145 BPM — a Resurrecting Beats megamix. It starts playing muted; tap for sound.</p>
+<div style="position:relative;padding-top:56.25%;background:#000">
+<iframe id="megamix-player" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube.com/embed/58HeBByTSxw?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=58HeBByTSxw&amp;playsinline=1&amp;enablejsapi=1" title="Suno Psytrance Megamix — 35 Generic Tracks at 145 BPM | Resurrecting Beats" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</div>
+<p><button id="megamix-unmute" type="button" style="font-size:1rem;padding:.5rem 1.25rem;cursor:pointer">&#128266; Tap for sound</button></p>
+</section>
+<script>
+(function(){var b=document.getElementById('megamix-unmute');if(!b)return;b.addEventListener('click',function(){var f=document.getElementById('megamix-player');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[100]}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');b.textContent='Sound on';}catch(e){f.src='https://www.youtube.com/embed/58HeBByTSxw?autoplay=1&mute=0&loop=1&playlist=58HeBByTSxw&playsinline=1';b.textContent='Sound on';}});})();
+</script>
+
     </main>
     <footer>
       <nav>
