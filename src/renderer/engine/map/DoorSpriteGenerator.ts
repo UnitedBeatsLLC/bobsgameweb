@@ -135,21 +135,23 @@ function drawDoorFrame(palette: DoorPalette): HTMLCanvasElement {
  * Up = north wall, Left = west wall, Right = east wall).
  *
  * History: the Dec 15/16 2026 fix applied +2 tiles to EVERY door,
- * calibrated on an up-facing door. Robert, Dec 20 2026: down-facing
- * doors are now "two tiles too low" while up-facing doors at the
- * bottom of rooms are "perfect" — the +2 was right for Up and wrong
- * for Down. Verified per-facing with renders on Dec 20 2026: Down
- * panels at +2 hang past the south wall's base onto the outside strip
- * (Yuu's Room, front door, hallway south doors); Up panels at +2 sit
- * flush in the north wall (Parents' Room, hallway north doors);
- * Left/Right panels at +2 sit flush in their side walls (Garage east
- * door, Downstairs west door). So: Down = 0, everything else = 2.
- * An unrecognized sprite name keeps the historical +2.
+ * calibrated on an up-facing door. The Dec 20 2026 pass set Down = 0
+ * and kept Up/Left/Right = 2 — Robert's Dec 23 2026 correction
+ * supersedes BOTH values, in his words: "doors at bottom of room
+ * that open into nothing downward need to be down 2 tiles, doors
+ * that go into rooms upward that are drawn over a hole in the wall
+ * going upward need to be up 2 tiles." Applied as shifts from the
+ * Dec 20 rendering: Down doors move DOWN 2 tiles (0 -> 2); Up doors
+ * move UP 2 tiles (2 -> 0) so the panel covers the hole in the wall.
+ * Left/Right were not mentioned and stay at 2. An unrecognized
+ * sprite name keeps the historical +2.
  */
 export function doorRenderOffsetTiles(spriteName: string): number {
 	const m = /^Door(Down|Up|Left|Right)/.exec(spriteName);
 	if (!m) return 2;
-	return m[1] === "Down" ? 0 : 2;
+	if (m[1] === "Down") return 2;
+	if (m[1] === "Up") return 0;
+	return 2;
 }
 
 /** Frame index of the OPEN door frame (frame 0 is Closed). */

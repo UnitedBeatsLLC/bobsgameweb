@@ -1,9 +1,14 @@
 /**
- * Tests for the per-facing door render offset (doorRenderOffsetTiles):
- *  - Down-facing doors get NO downward shift (Robert, Dec 20 2026:
- *    at the old universal +2 they sat two tiles too low).
- *  - Up / Left / Right doors keep the +2-tile shift (up-facing doors
- *    were verified perfect at +2; side doors verified flush at +2).
+ * Tests for the per-facing door render offset (doorRenderOffsetTiles),
+ * as corrected by Robert on Dec 23 2026 ("doors at bottom of room that
+ * open into nothing downward need to be down 2 tiles, doors that go
+ * into rooms upward that are drawn over a hole in the wall going
+ * upward need to be up 2 tiles"), applied as shifts from the Dec 20
+ * 2026 rendering and superseding its values:
+ *  - Down-facing doors: +2 tiles (moved DOWN 2 from the Dec 20 value 0).
+ *  - Up-facing doors: 0 (moved UP 2 from the Dec 20 value +2, so the
+ *    panel covers the hole in the wall).
+ *  - Left / Right doors: +2 (not mentioned in the correction, unchanged).
  *  - Every door variant named in src/shared/doors.json is covered.
  *  - Unrecognized sprite names keep the historical +2.
  * Run: npx tsx src/__tests__/door-offset.test.ts
@@ -22,19 +27,19 @@ function assertEqual(a: unknown, e: unknown, m: string) {
 	}
 }
 
-// Down-facing: no shift (the Dec 20 2026 fix)
-assertEqual(doorRenderOffsetTiles("DoorDownBrownGoldKnob"), 0, "DoorDownBrownGoldKnob -> 0");
-assertEqual(doorRenderOffsetTiles("DoorDownGraySilverKnob"), 0, "DoorDownGraySilverKnob -> 0");
-assertEqual(doorRenderOffsetTiles("DoorDownDarkBrownGoldKnob"), 0, "DoorDownDarkBrownGoldKnob -> 0");
-assertEqual(doorRenderOffsetTiles("DoorDownWhiteFrontDoor"), 0, "DoorDownWhiteFrontDoor -> 0");
-assertEqual(doorRenderOffsetTiles("DoorDownWoodenShedDoorCutout"), 0, "DoorDownWoodenShedDoorCutout -> 0");
+// Down-facing: +2 tiles (Dec 23 2026 correction — down 2 from Dec 20's 0)
+assertEqual(doorRenderOffsetTiles("DoorDownBrownGoldKnob"), 2, "DoorDownBrownGoldKnob -> 2");
+assertEqual(doorRenderOffsetTiles("DoorDownGraySilverKnob"), 2, "DoorDownGraySilverKnob -> 2");
+assertEqual(doorRenderOffsetTiles("DoorDownDarkBrownGoldKnob"), 2, "DoorDownDarkBrownGoldKnob -> 2");
+assertEqual(doorRenderOffsetTiles("DoorDownWhiteFrontDoor"), 2, "DoorDownWhiteFrontDoor -> 2");
+assertEqual(doorRenderOffsetTiles("DoorDownWoodenShedDoorCutout"), 2, "DoorDownWoodenShedDoorCutout -> 2");
 
-// Up-facing: +2 (verified perfect — do not disturb)
-assertEqual(doorRenderOffsetTiles("DoorUpBrownGoldKnob"), 2, "DoorUpBrownGoldKnob -> 2");
-assertEqual(doorRenderOffsetTiles("DoorUpGraySilverKnob"), 2, "DoorUpGraySilverKnob -> 2");
-assertEqual(doorRenderOffsetTiles("DoorUpWhiteWindowKitchenSilverKnob"), 2, "DoorUpWhiteWindowKitchenSilverKnob -> 2");
+// Up-facing: 0 (Dec 23 2026 correction — up 2 from Dec 20's +2, covering the wall hole)
+assertEqual(doorRenderOffsetTiles("DoorUpBrownGoldKnob"), 0, "DoorUpBrownGoldKnob -> 0");
+assertEqual(doorRenderOffsetTiles("DoorUpGraySilverKnob"), 0, "DoorUpGraySilverKnob -> 0");
+assertEqual(doorRenderOffsetTiles("DoorUpWhiteWindowKitchenSilverKnob"), 0, "DoorUpWhiteWindowKitchenSilverKnob -> 0");
 
-// Side facings: +2 (verified flush in their walls)
+// Side facings: +2 (unchanged by the Dec 23 correction)
 assertEqual(doorRenderOffsetTiles("DoorLeftBrownGoldKnob"), 2, "DoorLeftBrownGoldKnob -> 2");
 assertEqual(doorRenderOffsetTiles("DoorRightBrownGoldKnob"), 2, "DoorRightBrownGoldKnob -> 2");
 

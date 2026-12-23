@@ -970,13 +970,14 @@ export class WorldScene extends Scene {
 			// path reads it to identify the sprite source on save/load. Adding the field
 			// via structural widening avoids changing the shared component interface.
 			(spriteComp as unknown as { assetId?: string }).assetId = spriteName;
-			// Render offset is PER-FACING (Robert, Dec 20 2026): the Dec 15/16
-			// +2-tile shift was calibrated on an up-facing door and applied to
-			// all doors; down-facing doors ended up two tiles too low while
-			// up-facing doors are perfect. doorRenderOffsetTiles() holds the
-			// rule (Down = 0, Up/Left/Right = 2, verified per-facing with
-			// renders). Visual only: the entity transform (and thus the
-			// TeleportSystem warp trigger) does not move.
+			// Render offset is PER-FACING. doorRenderOffsetTiles() holds the
+			// rule as corrected by Robert on Dec 23 2026: Down = 2 (bottom-of-
+			// room doors that open downward sit 2 tiles lower), Up = 0 (doors
+			// drawn over a hole in the wall going upward sit 2 tiles higher,
+			// covering the hole), Left/Right = 2. This supersedes the Dec 20
+			// 2026 values (Down = 0, Up = 2). Visual only: the entity
+			// transform (and thus the TeleportSystem warp trigger) does not
+			// move.
 			spriteComp.renderOffsetY =
 				WorldScene.TILE_PX * doorRenderOffsetTiles(spriteName);
 			this.world.addComponent(entity, spriteComp);

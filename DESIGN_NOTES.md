@@ -1080,3 +1080,22 @@ answer's own framings, kept brief.
   architecture and dreams, immune system and getting sick
   (illnesses spreading through town by contact), digestion, injury
   and healing — the rest of the body, past the shipped mood layer.
+
+## 2026-12-23 — Door placement correction: bottom doors down 2, wall-hole doors up 2
+
+Robert, verbatim (Dec 23, 2026): "bobsgame doors at bottom of room
+that open into nothing downward need ot be down 2 tiles, doors that
+go into rooms upward that are drawn over a hole in the wall going
+upward need to be up 2 tiles"
+
+Applied in `doorRenderOffsetTiles()` (DoorSpriteGenerator.ts) as
+shifts from the Dec 20, 2026 rendering, superseding its values:
+Down-facing doors 0 -> +2 tiles (down 2); Up-facing doors +2 -> 0
+(up 2, so the panel covers the hole in the wall). Left/Right doors
+were not mentioned and stay at +2; unrecognized sprite names keep
++2. Render-only — door transforms and warp triggers do not move.
+Verified with before/after renders: the Yuu-house front door
+(DoorDownWhiteFrontDoor) now reaches the bottom trim of the
+downstairs map instead of floating above a black gap, and the
+upstairs hallway's DoorUp panels now sit inside the north wall
+band covering their openings instead of hanging over the floor.
