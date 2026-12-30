@@ -21,11 +21,24 @@ Open items only. Completed history through v3.1.67 is preserved at
       the interval touches destroyed Pixi Text styles. Found Dec 19, 2026;
       FIXED Dec 29, 2026 (commit 125714f0): a destroyed pill (label or
       container) is now treated as no pill and the write is skipped.
-- [ ] **White rectangle on /play/ (cloud browser only):** a ~235×140 px
-      blank rectangle at top-right reproduces only in the cloud browser,
-      not locally and not in the accessibility tree; root cause unresolved.
-      Closes with Robert's Edge look at the live site or his go for a
-      /diag/ pixel-probe build.
+- [x] **White rectangle on /play/ (cloud browser only):** SETTLED
+      Dec 30, 2026 by the /diag/ pixel probe (Robert approved, board
+      33(b); commits f5c90f3d + 0116de7e). The probe's census found
+      exactly ONE canvas (the main game canvas) and ONE iframe (the
+      YouTube player, bottom-right); at every sampled point inside
+      the rectangle's footprint the main canvas is on top and its
+      pixels are black / room colors — while the screenshot shows
+      the white plainly. The white is painted OUTSIDE the page, in
+      the cloud browser's compositor/display layer: an environment
+      artifact, not a game defect, and no game code can fix it.
+      (Leading hypothesis, unproven: a video-overlay-sized surface —
+      ~225×154 vs the iframe's 256×142 — misplaced to the top-right;
+      a blue-outlined element peeks below its bottom edge in the same
+      out-of-page layer.) Evidence: bobsgameweb-parity
+      M1-DIAG-EVIDENCE-2026-12-30.md. Robert's Edge look stays
+      welcome as a real-browser confirmation; nothing is blocked on
+      it. The probe stays live at bobsgame.com/diag/ (diag-gated;
+      production unaffected).
 - [ ] **E1 stage playback, live confirmation:** the Cutscene Stage plays
       correctly locally; its live cloud pass stalled on the opening fade
       (consistent with cloud rAF throttling + instant-press input). Same
