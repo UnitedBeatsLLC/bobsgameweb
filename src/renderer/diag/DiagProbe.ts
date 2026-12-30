@@ -44,13 +44,30 @@ export function classifyPixel(
 /** Short human description of the element on top at a point. */
 export function describeElement(el: Element | null, canvas: Element): string {
 	if (!el) return "none";
-	if (el === canvas) return "CANVAS";
 	const id = el.id ? `#${el.id}` : "";
 	const cls =
 		typeof el.className === "string" && el.className
 			? `.${el.className.split(/\s+/).slice(0, 2).join(".")}`
 			: "";
+	if (el === canvas) return "MAIN-CANVAS";
+	// A *different* canvas must not read as the main one — v1 printed a
+	// bare "CANVAS" for both, which left the M1 verdict ambiguous.
+	if (el.tagName === "CANVAS") return `OTHER-CANVAS${id}${cls}`;
 	return `${el.tagName}${id}${cls}`;
+}
+
+/** One-line census entry for a canvas/iframe: tag, id, rect. */
+export function censusLine(
+	el: Element,
+	index: number,
+	isMain: boolean,
+): string {
+	const r = el.getBoundingClientRect();
+	const id = el.id ? `#${el.id}` : "";
+	return (
+		`${el.tagName}[${index}]${id}${isMain ? "=MAIN" : ""} ` +
+		`at ${Math.round(r.left)},${Math.round(r.top)} size ${Math.round(r.width)}x${Math.round(r.height)}`
+	);
 }
 
 /**
@@ -119,6 +136,14 @@ export function startDiagProbe(app: ProbeApp): void {
 			lines.push(
 				`scene=${scene?.constructor?.name ?? "?"} map=${scene?.currentMapName ?? "?"}`,
 			);
+			const canvases = Array.from(document.querySelectorAll("canvas"));
+			lines.push(`canvases in document: ${canvases.length}`);
+			canvases.forEach((c, i) =>
+				lines.push("  " + censusLine(c, i, c === app.canvas)),
+			);
+			const iframes = Array.from(document.querySelectorAll("iframe"));
+			lines.push(`iframes in document: ${iframes.length}`);
+			iframes.forEach((f, i) => lines.push("  " + censusLine(f, i, false)));
 			let domOnTop = 0;
 			let whiteInCanvas = 0;
 			let sampled = 0;
@@ -145,21 +170,21 @@ export function startDiagProbe(app: ProbeApp): void {
 					pix = classifyPixel(buf[0], buf[1], buf[2], buf[3]);
 				}
 				sampled++;
-				if (desc !== "CANVAS") domOnTop++;
-				if (desc === "CANVAS" && pix === "WHITE") whiteInCanvas++;
+				if (desc !== "MAIN-CANVAS") domOnTop++;
+				if (desc === "MAIN-CANVAS" && pix === "WHITE") whiteInCanvas++;
 				lines.push(`(${p.x},${p.y}) top=${desc} pixel=${pix}`);
 			}
 			if (domOnTop > 0) {
 				lines.push(
-					`VERDICT: ${domOnTop}/${sampled} points are covered by a DOM ELEMENT above the canvas — the white is NOT (only) the game bitmap.`,
+					`VERDICT: ${domOnTop}/${sampled} points are covered by something that is NOT the main canvas (see top= per point and the census above) — the white comes from that layer.`,
 				);
 			} else if (whiteInCanvas > 0) {
 				lines.push(
-					`VERDICT: the canvas is on top everywhere sampled, and ${whiteInCanvas}/${sampled} canvas pixels are WHITE — the white is INSIDE the canvas bitmap (the game draws it).`,
+					`VERDICT: the main canvas is on top everywhere sampled, and ${whiteInCanvas}/${sampled} of its pixels are WHITE — the white is INSIDE the game bitmap (the game draws it).`,
 				);
 			} else {
 				lines.push(
-					"VERDICT: no white and nothing above the canvas at the sampled points this tick.",
+					"VERDICT: the main canvas is on top at every sampled point and none of its pixels there are white. If a white rectangle is visible in the screenshot anyway, it is painted OUTSIDE the page (browser/compositor layer).",
 				);
 			}
 			overlay.textContent = lines.join("\n");

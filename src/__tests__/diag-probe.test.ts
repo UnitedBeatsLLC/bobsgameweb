@@ -6,6 +6,7 @@ import {
 	isDiagMode,
 	classifyPixel,
 	describeElement,
+	censusLine,
 	samplePoints,
 } from "../renderer/diag/DiagProbe";
 
@@ -70,7 +71,17 @@ console.log("\n🏷️ Element description");
 {
 	const canvas = { tagName: "CANVAS", id: "", className: "" } as unknown as Element;
 	assertEqual(describeElement(null, canvas), "none", "no element reads 'none'");
-	assertEqual(describeElement(canvas, canvas), "CANVAS", "the canvas reads CANVAS");
+	assertEqual(describeElement(canvas, canvas), "MAIN-CANVAS", "the app canvas reads MAIN-CANVAS");
+	const otherCanvas = {
+		tagName: "CANVAS",
+		id: "minimap",
+		className: "",
+	} as unknown as Element;
+	assertEqual(
+		describeElement(otherCanvas, canvas),
+		"OTHER-CANVAS#minimap",
+		"a different canvas reads OTHER-CANVAS, never MAIN-CANVAS",
+	);
 	const div = {
 		tagName: "DIV",
 		id: "construction-banner",
@@ -80,6 +91,25 @@ console.log("\n🏷️ Element description");
 		describeElement(div, canvas),
 		"DIV#construction-banner.stripe.thick",
 		"other elements report tag, id and classes",
+	);
+}
+
+console.log("\n📋 Census line");
+{
+	const el = {
+		tagName: "CANVAS",
+		id: "game",
+		getBoundingClientRect: () => ({ left: 10.4, top: 20.6, width: 300.2, height: 199.8 }),
+	} as unknown as Element;
+	assertEqual(
+		censusLine(el, 0, true),
+		"CANVAS[0]#game=MAIN at 10,21 size 300x200",
+		"census reports tag, index, id, MAIN marker, rounded rect",
+	);
+	assertEqual(
+		censusLine(el, 1, false),
+		"CANVAS[1]#game at 10,21 size 300x200",
+		"non-main census has no =MAIN marker",
 	);
 }
 
