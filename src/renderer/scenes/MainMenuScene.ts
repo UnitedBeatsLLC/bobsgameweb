@@ -1900,19 +1900,25 @@ export class MainMenuScene extends Scene {
 	}
 
 	private updateServerPillsVisuals(): void {
-		if (this.cloudServerPill) {
-			this.cloudServerPill.label.text = this.cloudOnline
-				? "● Cloud: ws.bobsgame.com ON"
-				: "○ Cloud: ws.bobsgame.com";
-			this.cloudServerPill.label.style.fill = this.cloudOnline
-				? "#66ffcc"
-				: "#ffcc66";
-			this.cloudServerPill.redraw(
-				this.cloudOnline,
-				false,
-				this.cloudOnline ? 0x10b981 : 0xd97706,
-			);
+		const pill = this.cloudServerPill;
+		// The dashboard can be torn down while an async status refresh is
+		// still in flight (or between the 8s poll's check and its write):
+		// the pill's Text/Graphics are destroyed with the scene, but this
+		// scene instance can outlive them by one tick. Writing to a
+		// destroyed Text throws "Cannot set properties of null (setting
+		// 'fill')" — a destroyed pill is no pill.
+		if (!pill || pill.label.destroyed || pill.container.destroyed) {
+			return;
 		}
+		pill.label.text = this.cloudOnline
+			? "● Cloud: ws.bobsgame.com ON"
+			: "○ Cloud: ws.bobsgame.com";
+		pill.label.style.fill = this.cloudOnline ? "#66ffcc" : "#ffcc66";
+		pill.redraw(
+			this.cloudOnline,
+			false,
+			this.cloudOnline ? 0x10b981 : 0xd97706,
+		);
 	}
 
 	private async inspectCloudServerStatus(): Promise<void> {
