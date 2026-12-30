@@ -1,5 +1,6 @@
 import { Application } from 'pixi.js';
 import { Game } from './Game';
+import { isDiagMode } from './diag/DiagProbe';
 
 const isElectron = typeof window !== 'undefined' && window.electronAPI !== undefined;
 
@@ -50,6 +51,9 @@ async function main(): Promise<void> {
   const app = new Application();
   const size = viewportSize();
   const software = isSoftwareRenderer();
+  // Diag builds (/diag/ path or ?diag) preserve the drawing buffer so the
+  // M1 pixel probe can readPixels the presented frame. Off in production.
+  const diag = isDiagMode(window.location.pathname, window.location.search);
 
   await app.init({
     width: size.width,
@@ -58,6 +62,7 @@ async function main(): Promise<void> {
     resolution: software ? 1 : Math.min(window.devicePixelRatio || 1, 2),
     autoDensity: true,
     antialias: !software,
+    preserveDrawingBuffer: diag,
   });
 
   const container = document.getElementById('game-container');
@@ -76,6 +81,11 @@ async function main(): Promise<void> {
 
   await game.init();
   game.start();
+
+  if (diag) {
+    const { startDiagProbe } = await import('./diag/DiagProbe');
+    startDiagProbe(app as unknown as Parameters<typeof startDiagProbe>[0]);
+  }
 }
 
 if (document.readyState === 'loading') {
