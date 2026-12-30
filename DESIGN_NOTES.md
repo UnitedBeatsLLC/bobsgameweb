@@ -1099,3 +1099,67 @@ Verified with before/after renders: the Yuu-house front door
 downstairs map instead of floating above a black gap, and the
 upstairs hallway's DoorUp panels now sit inside the north wall
 band covering their openings instead of hanging over the floor.
+
+## 2026-12-30 — gamelib confirmations: Robert's yes (board item 48)
+
+Robert, verbatim (main chat, Dec 30, 2026, ~11:36 EST): "gamelib
+confirmations yes" — given while asking for more detail ("48 ???
+more detail please"), so the detail was sent to him in full with
+this recording; the flags below were stated in the same report.
+
+CONFIRMED by this yes — every gamelib entry that stood in the
+record as an interpretation, a tentative, or an uncorrected
+reading:
+
+- **The nD portal reading** (Dec 18, 2026): the nD is the PORTAL
+  into Jackbox-style party games; DANCE is an equivalent door;
+  cross-metaverse play is the portal's general property.
+- **"rocys boot" = Rocky's Boots** (Dec 19, 2026 addendum): the
+  classic logic-circuit learning game is the referent.
+- **Symbol generator** = a procedural symbol-generation component
+  filed alongside the narrative machine.
+- **The CRIME & ETHICS family reading** (Dec 19, 2026):
+  laws-as-data, offenses / detection / enforcement escalation, an
+  ethics/reputation state, a contraband trade economy on the
+  merchant system, and information compression as a resource
+  mechanic.
+- **Slime Rancher**: promoted from Robert's "maybe" (tentative)
+  to a confirmed creature-keeping / ranching-economy exemplar in
+  the evolution wing.
+- **The catalog as filed stands confirmed as canon**: the library
+  is named **gamelib**, organized **by mechanic**, under the
+  per-mechanic best-exemplar principle — the named families and
+  exemplars (Klik & Play era, The Incredible Machine, Oxyd,
+  Mac/NES classics, SimCity, Railroad Tycoon, Spore, the narrative
+  machine, Cubivore, Sokoban, CRIME & ETHICS, GATHERING &
+  CRAFTING, cooking / trading / auction, Worms Armageddon,
+  original GTA, Scorched Earth, Drugwars, Disgaea, Dwarf
+  Fortress, Minecraft, Terraria, roguelike, Dragon Quest
+  Monsters: Joker, Seaman, Gran Turismo, Core War, Colossal Cave
+  Adventure, Excitebike / Trials / Wheelz, the marble family
+  including Marbles on Stream, Jelle's Marble Runs and "Lost My
+  Marbles", Katamari Damacy, Slime Dungeon) and the multiplayer
+  design-primitives catalog — all under the standing fence:
+  original native implementations in the spirit of the mechanics;
+  no ROMs, lifted assets, copied levels, or branding.
+
+NOT settled by this yes (flagged to Robert in the same report):
+
+- **"Ryan's Marbles"** — the referent is still unidentified
+  (which Ryan, which stream or game). A yes cannot name an
+  unknown referent; the entry stays filed literally as named.
+- **"Slime Keeper"** — referent still unresolved; same status.
+- **The PROPOSALS stay proposals**: Bobbi's suggested puzzle
+  canon (Dec 19, 2026, Addendum 5) and the Dec 21, 2026 set
+  (26 category gaps + 11 IRL subsystems) are filed as
+  "promotable to canon only by Robert's later word." A yes to
+  the *confirmations* is not read as promoting those 37 proposal
+  entries wholesale; promotion needs its own word.
+- **RPG and fighting best-exemplar picks** are still Robert's to
+  name (open since the Dec 19, 2026 per-mechanic directive); the
+  yes does not invent them.
+
+Effect on the build: gamelib is now the confirmed target catalog
+for the nD minigame library; Stage 2 (puzzle) re-measurement and
+builds draw their target list from the confirmed catalog. No code
+changes from this ruling alone.

@@ -15,10 +15,12 @@ Open items only. Completed history through v3.1.67 is preserved at
 
 ## Known defects / debts
 
-- [ ] **Server-pill crash (intermittent):** MainMenuScene's server-status
-      refresh interval can throw "Cannot set properties of null (setting
+- [x] **Server-pill crash (intermittent):** MainMenuScene's server-status
+      refresh interval could throw "Cannot set properties of null (setting
       'fill')" at `updateServerPillsVisuals` after the dashboard pops —
-      the interval touches destroyed Pixi Text styles. Found Dec 19, 2026.
+      the interval touches destroyed Pixi Text styles. Found Dec 19, 2026;
+      FIXED Dec 29, 2026 (commit 125714f0): a destroyed pill (label or
+      container) is now treated as no pill and the write is skipped.
 - [ ] **White rectangle on /play/ (cloud browser only):** a ~235×140 px
       blank rectangle at top-right reproduces only in the cloud browser,
       not locally and not in the accessibility tree; root cause unresolved.
