@@ -1,33 +1,79 @@
-# ROADMAP: `okgame` (`bobsgameweb`) Structural Milestones
+# ROADMAP — bobbi's gayme completion program
 
-- [x] **Phase 1: Recovery & Foundation** — Indexing legacy assets, stabilizing the 244-map / 726-door world graph, and implementing `LegacyMapLoader` + `src/shared/doors.json` import pipeline.
-- [x] **Phase 2: Feature Parity** — Achieving 1:1 functionality with the v8830 Java engine (dialogue, audio, movement, collision, doors).
-    - [x] `"Blah"` procedural voice system for NPC dialogue.
-    - [x] 8-directional movement & 64-frame parity-turning animations for Yuu (`YuuEntity`).
-    - [x] SFX library (IDs 0–87) and tracker/OGG music library mapping in `AudioManager`.
-    - [x] Collision parity: `HitDetectionSystem` (`!== 0` hit markers), `hitBounds`/`extra` layer alignment, `WALL_IDS` priority over `FLOOR_IDS`, and metadata-driven hitboxes (`24px` kids / `30px` adults).
-    - [x] Door sprite ECS integration (`SpriteComponent` + `doors.json` lookup + procedural variant fallback + `F2` debug trigger overlay).
-- [x] **Phase 3: Modernization** — Implementing WebGPU WGSL compute shaders (`WebGPUParticleSystem`), unified particle systems, and FFT/Butterchurn audio visualizers.
-- [x] **Phase 4: Consolidated Omni-Dashboard & Single-Source Governance (`v3.0.34`–`v3.0.35`)**
-    - [x] **Single-Page Consolidated Dashboard (`MainMenuScene.ts`)**: Replaced 4-tab fragmentation with one scrollable multi-column dashboard displaying all features, inline descriptions, `ⓘ` tooltips, section quick-jumps (`1–5` / `Q·E`), and inline Puzzle Mode pills.
-    - [x] **Unified Single-Page Settings (`SettingsScene.ts` & `OptionsScene.ts`)**: Merged Audio Mixer, Haptics, WebGPU/WebGL2 toggle, HQ2X HD Sprites, Ghost Piece, Pixel-Perfect scaling, Touch HUD override, Auto-Login, and Player Identity onto one page.
-    - [x] **Recursive Submodule Sync**: Fast-forwarded `submodules/bobui` (`bqt`) to `v1.2.60` (`92bb40654b`) alongside `juce` (`9.0.5`) and `ultimatepp` (`master`).
-- [x] **Phase 5: Hetzner Live-Only Cloud Architecture & Production Cutover (`v3.0.36`)**
-    - [x] **Eliminate Local Servers**: Removed all `localhost:6065` / `127.0.0.1:6066` / `localhost:3001` fallbacks, local Start/Stop UI pills, and Electron local child-process spawning; unified all client, Electron Tray, and Creation Studio traffic onto `https://bobsgame.com` and `https://ws.bobsgame.com`.
-    - [x] **Unified Hetzner Backend (`server/index.js`)**: Merged Creation Studio Generative AI endpoints (`/api/generate/sprite`, `/api/generate/tileset`, `/api/generate/dialogue`, `/api/chat`) directly into `server/index.js` behind `https://ws.bobsgame.com`.
-    - [x] **Non-Destructive Hetzner Live Deployment (`scripts/deploy-with-rollback.sh`)**: Deployed `v3.0.36` live to Hetzner (`5.161.250.43`) while preserving live player data (`profiles.json`, `leaderboards.json`, `achievement_profiles/`, `characters/`, `emulator_states/`, `maps/`) and hydrated big-data assets (`maps_v2/`, `audio/`, `lancedb/`).
-- [ ] **Phase 6: Next-Gen World Polish & Cross-Engine Convergence**
-    - [x] **Pixel-art door sprites (`v3.0.41`)**: `DoorSpriteGenerator.ts` procedurally generates all 10 legacy door variants as 32x48 pixel-art canvas textures with Closed/Open frames. Verified: legacy binary archive contains no door sprite PNGs — procedural generation is the correct solution. Registered into `SpriteAtlas` after load.
-    - [x] **IDEAS.md feature completion (`v3.0.77`–`v3.0.96`)**: 9/10 features implemented and wired — Arcade Cabinets (#2), Overdrive Battles (#3), Tournament Spectator (#4), WebGPU Lighting (#5), SharedArrayBuffer Ring (#6), Cartridge Sharing (#8), Replay Scrubber & Ghost Race (#9), Dashboard Search (#10), LanceDB NPC Memory (#1). Only #7 BQt Native Bridge remains (C++ side).
-    - [x] **Robustness hardening (`v3.0.88`–`v3.0.92`)**: FP spell-charge bug fix, 148+ new tests, try/catch error handling in integration bridges, input validation (TournamentSpectator, OverdriveBattle), security (CartridgeShare size limits + decompression bomb guard), backend heartbeat monitoring. Full suite: 1,854 tests, 0 failures.
-    - [x] **BQt Native Bridge (IDEAS.md #7)**: Connect `submodules/bobui` native C++/Go clients to `wss://ws.bobsgame.com`. TS WebSocket layer ready — C++ side effort. **(TS/WS layer complete; native C++ client integration remains.)**
-    - [x] **WebGPULighting runtime integration** (`v3.0.97`): Wire `WebGPULighting` into `LightingSystem` with runtime toggle between WebGPU and WebGL2 paths. Verified: `LightingSystem.ts` imports `WebGPULighting`, `enableWebGPULighting` flag + `useWebGPULighting` runtime toggle, graceful WebGL2 fallback at lines 153-159.
-    - [x] **SharedArrayBufferRing opponent rendering** (`v3.0.98`): Wire `GridRingReader` into PuzzleScene multi-opponent rendering. Verified: `PuzzleScene.ts` lines 342-344 `flattenGridState()` feeds `SharedGridRing`/`GridRingReader` for opponent grid rendering.
-    - [x] **Wire `lancedb/` vector memory into `/api/chat`** (`v3.0.56`): `searchMemories()` retrieves relevant NPC memories for contextual chat (3 memories injected into system prompt). `storeMemory()` persists each interaction with real semantic embeddings (all-MiniLM-L6-v2, 384-dim). Verified live on Hetzner.
-    - [ ] Integrate `submodules/bobui` (`BQt` `v1.2.60`) native client bridges with `https://ws.bobsgame.com` MMO rooms.
-    - [x] **Ghost race HUD (`v3.1.10`)**: Sprint ghost race visualized with progress bars (YOU vs GHOST toward target lines), AHEAD/BEHIND indicator, and win/lose banner (was console-only). `GhostRacePlayer` derives progress from tick ratio (no per-frame board state), so progress bars are the correct signal.
-    - [x] **Automated Playwright visual regression + production smoke (`v3.1.11`)**: `src/__tests__/visual/production-smoke.spec.ts` loads live bobsgame.com, asserts canvas mounts + zero console/page errors + zero critical network failures, captures `boot-frame.png` visual baseline + canvas-content heuristic. npm `test:smoke`/`test:visual`/`test:e2e`. Verified passing against production (10 tests across 2 files).
-    - [x] **Cloud latency-reconciliation suite (`v3.1.12`)**: `src/__tests__/visual/latency-reconciliation.spec.ts` measures REST round-trips (`/healthz`, `/api/status`) + Socket.io handshake + real `listRooms`→`roomList` RTT against `ws.bobsgame.com` with latency budgets (cold<3s, warm<800ms, handshake<4s, RTT<1s). Median-based assertions avoid flake. Verified live: cold=300ms, warm=72ms, handshake=314ms, RTT=101ms. **Completes ROADMAP Phase 6.**
+Rewritten Dec 29, 2026 to current status and scope. The previous roadmap
+(phases 1–7, through v3.1.67) is preserved at
+`archive/docs-2026-12-29/ROADMAP-through-v3.1.67.md`. Design canon:
+`DESIGN_NOTES.md`. Program authorization: Robert, Dec 15, 2026 — finish the
+whole game (puzzle game, RPG, MMO world, in-game store), in verified stages,
+no false-green. Program restarted active building Dec 29, 2026.
 
-- [ ] **Phase 7: Real World Exploration & Content** 🔄 IN PROGRESS
-    - [x] **Real-world map browser (`v3.1.13`)**: Pause-menu "Map Browser" opens a scrollable, filterable list of all real legacy maps (`LegacyMapLoader.getAllMapNames()`), with fast-travel via `changeMap()` + `getArrivalPosition()` spawn lookup. Closes the gap where 280 real maps (`data/maps/`) were only reachable via door transitions or the debug console. **Implemented** (`src/shared/MapBrowserModel.ts` + `MapBrowserView` wired into `WorldScene.ts`); checkbox verified stale and marked complete.
+## Stage 1 — Foundation / playable core · BUILT, closing pass ACTIVE
+
+The web game is live at bobsgame.com/play: 257 maps, ECS world, doors with
+open animation and ruled placement, weather, neurochemistry + health,
+multiplayer puzzle rooms, in-game editors (cutscene, event sheet, map
+preview, screen recording), LanceDB NPC memory (7,787 rows).
+
+- [ ] **Closing pass (current work):** full traversal of the Yuu house set +
+      GENERIC1 set, save/reload round-trip, basement-Nintendo content check
+      (Robert's Dec 16 record). Output: a verified gap list; every gap is
+      fixed ship-on-green or filed as a named item with its blocker.
+- [ ] Known small debts the pass must also close or confirm: server-pill
+      refresh crash (intermittent, MainMenuScene), doors.json sprite
+      coverage audit (only 12 YUU maps have sprite entries; the rest use
+      the default door), four-orientation door screenshot set, storm
+      lightning + blackout visual capture.
+
+## Stage 2 — Puzzle game completion · AUDIT NEXT
+
+- [ ] Re-measure the completion gaps against the current build (the standing
+      figures — 29 of 65 puzzle GameType fields missing, event-script
+      execution depth — date from Nov 19, 2026 and are stale).
+- [ ] Build the verified remainder to a playable, tested state.
+
+## Stage 3 — RPG · GATED ON ROBERT'S RULING
+
+Story scope (Q3) is held "wait for nas" (Robert, Dec 16, 2026): the NAS
+design documents are the deciding source and recovery is Robert's hands
+only. Nothing builds in this stage until the ruling lands. The
+neurochemistry battle design (serotonin as the magic meter; HP as a
+psyche-meter — `DESIGN_NOTES.md`, Dec 20, 2026) is the recorded design
+direction for this stage's combat.
+
+## Stage 4 — MMO world / persistent world · DESIGN RULED, SEQUENCED
+
+Q5 ruled Dec 16, 2026: the persistent world is the target; today's
+Socket.io rooms are its first district. Build order inside the stage:
+
+- [ ] **House editor Stage 0** — authenticated accounts (magic link +
+      Google + username/password, ruled R1) and the house persistence
+      backend, proving cross-account isolation. This backend is also the
+      MMO's account foundation.
+- [ ] House editor Stage 1 — in-game single-player house editing
+      (GENERIC1 set, R3), cloud-saved to the account, no session cap (the
+      directive's "indefinitely").
+- [ ] Stage 2 — multiplayer visiting (public visiting, R2; editing
+      invite-only) and entry while the owner is offline (R5).
+- [ ] Stage 3 — simultaneous live co-editing (R4), server-sequenced
+      operation log reconciliation.
+- [ ] Stage 4 — hardening for indefinite use.
+- [ ] Persistent-world workstreams beyond housing: persistence layer and
+      the map-generation pipeline (real map data + satellite imagery →
+      pixel art, as influence/substrate — the world stays a paraphrase,
+      never a replica).
+
+## Stage 5 — In-game store · GATED ON ROBERT'S RULING
+
+Store model / Bobcoin (Q4) held "wait for nas" with Q3. Nothing builds
+until Robert rules.
+
+## Standing rules for every stage
+
+- Parity by default; nothing removed or narrowed, ever.
+- Every stage ships only when its checks pass and its playable state is
+  verified — never on a summary's say-so.
+- Robert's gates stand: spending, credentials, irreversible deletions, and
+  design questions the record doesn't settle come up as rulings, never
+  around.
+- Open program rulings: Q3, Q4 (above), Q6 (release order), Q8 (canonical
+  original-repo link).

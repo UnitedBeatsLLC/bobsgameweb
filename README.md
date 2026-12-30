@@ -1,97 +1,112 @@
-# bobsgameweb — "okgame", the bob's game puzzle engine (TypeScript/PixiJS)
+# bobsgameweb — the canonical build of bobbi's gayme
 
-> **CANONICAL — THE bob's game build (decision 2026-11-19, Robert Pelloni).**
-> This is the only bob's game engine under active development. The C++ (`okgame`) and
-> Java (`bobsgameonlinejava`) engines are frozen as port sources: everything worthwhile
-> in them is to be ported here as efficiently as reasonable — rules, data, and playable
-> features, not file structures — and then finished out here. No parallel engine work.
+**bobbi's gayme** (display name since Dec 28, 2026; the game is Robert Pelloni's
+life's-work **bob's game**) is a 2D action RPG / puzzle game with a custom
+engine, in development across two decades. This repository is the canonical
+build: a TypeScript + PixiJS web game that runs in the browser, with
+Electron (desktop) and Capacitor (mobile) wrappers around the same build.
 
+> **Play it free, right now:** https://bobsgame.com/play/
+> Landing page: https://bobsgame.com/ · Music: https://bobsgame.com/music/
+> Game server health: https://ws.bobsgame.com/healthz
 
-This repo (package name `okgame`, version 3.0.36 per `package.json`) is the
-modern web re-implementation of **bob's game**: a puzzle game engine being
-rebuilt in TypeScript on PixiJS, restoring the legacy Java engine into a form
-that runs in the browser, in Electron on desktop, and via Capacitor on mobile.
+Repo, handles, and the bobsgame.com domain keep the original "bob's game"
+naming — the Dec 28 rename is display/branding only.
 
-> **Alpha software under construction.** Backwards compatibility is not
-> guaranteed; expect breaking changes and bugs.
+## Status (Dec 29, 2026)
 
-## Status
+- **Live and playable** in the browser at the link above. Version **3.1.67**
+  (`VERSION.md` is the single version source for client, server, and the
+  Electron main process).
+- **World:** 257 maps (the Yuu house set, GENERIC1 houses, city and RPG
+  areas), ECS world simulation, door system with per-facing placement and a
+  play-the-open-frame door animation, dynamic weather (rain / snow / storm),
+  a neurochemistry layer (serotonin / dopamine / adrenaline meters with a
+  derived mood readout — design direction: serotonin becomes the magic
+  resource; see `DESIGN_NOTES.md`), and a real health/blackout flow.
+- **Puzzle game:** the falling-block puzzle engine with custom game types,
+  multiplayer rooms over Socket.io, replays, ghost racing, and `#cartridge=`
+  share links.
+- **Editors, in-game:** Cutscene Editor (script → real CutsceneEngine
+  preview), Event Sheet editor with working preview/save round-trip, Map
+  Preview (read-only visits to any of the 257 maps), and canvas screen
+  recording (WebM). The dashboard (Omni-Dashboard) launches everything;
+  SIMPLE mode shows the curated set, ADVANCED shows all 50+ cards.
+- **Server:** Node (`server/index.js`, port 6065) — Socket.io map/puzzle
+  rooms, character/achievement persistence, and an NPC memory store
+  (LanceDB `memories_v2`, 7,787 memories, Xenova/all-MiniLM-L6-v2 384-dim
+  embeddings; the complete v1 history was migrated in on Dec 22, 2026).
+- **Tests:** 55 suites / 2,378 assertions at last full run (Dec 23, 2026),
+  plus typecheck (`npx tsc --noEmit`) as the ship gate. Push + deploy to
+  production is automatic whenever the gate passes.
 
-**Actively developed in bursts.** Last commit: **2026-11-15** (v3.0.36; Hetzner live-only
-architecture, unified ws.bobsgame.com AI routes, and live production cutover). The game is not released; there is no public launch date.
+## The completion program
 
-Note: bob's game's Kickstarter campaign was a **failure** — it was not
-funded. Do not describe it as funded anywhere.
+On Dec 15, 2026 Robert authorized finishing the whole game — **puzzle game →
+RPG → MMO world → in-game store** — in verified, shippable stages, each
+built to a playable state with no false-green. The program restarted active
+building on Dec 29, 2026. Stage states:
 
-## What's here
+1. **Foundation / playable core** — built and live. A formal closing pass
+   (full traversal + save/reload + content checks) is the current work.
+2. **Puzzle game** — engine live; completion gaps being re-measured against
+   the current build before the remainder is built.
+3. **RPG** — gated on Robert's story-scope ruling (design records are on his
+   NAS; the ruling waits on those, by his word).
+4. **MMO world** — the target is a persistent world (ruled Dec 16, 2026);
+   today's Socket.io rooms are its first district. First buildable piece:
+   the multiplayer in-game house editor (design fully ruled Dec 20, 2026 —
+   sign-in by magic link / Google / password, public visiting, invite-only
+   editing, persistent cloud houses in the GENERIC1 set).
+5. **In-game store** — gated on Robert's store-model ruling (same NAS hold).
 
-- **Engine & game client** — Vite + TypeScript + PixiJS (`src/`), Howler
-  for audio
-- **AI proxy server** — `server/ai_proxy.js` (Express), a small backend the
-  client talks to
-- **Desktop** — Electron + electron-builder, with system tray and
-  single-instance locking
-- **Mobile** — Capacitor
-- **Deployment** — scripted deploy to the Hetzner nginx host with automatic
-  rollback (`scripts/deploy-with-rollback.sh`); the live site is
-  [bobsgame.com](https://bobsgame.com)
+Design canon lives in `DESIGN_NOTES.md` (Robert's words, filed verbatim) —
+read it before changing game design. The people and places in the game are
+paraphrases from memory, deliberately not replicas.
 
-This repo is also a git submodule of
-[`robertpelloni/bg`](https://github.com/robertpelloni/bg), the umbrella
-workspace for all bob's game engines (C++, Java, and this one). The C++
-engine lives in `bg`/`okgame`; the original Java engine is
-[`robertpelloni/bobsgameonlinejava`](https://github.com/robertpelloni/bobsgameonlinejava).
+## Frozen engines (port sources only)
 
-## What's not
+- **okgame** (C++) — frozen. Documented as frozen; port material only.
+- **bobsgameonlinejava** (Java) — frozen. Same status.
 
-- No released build, no store page, no public playtest.
-- The repo carries a lot of working clutter: session markers, per-assistant
-  instruction files, deploy runbooks, and one-off replace scripts.
+Per the Nov 19, 2026 consolidation ruling, everything worthwhile in the
+frozen engines is ported here — rules, data, and playable features, not file
+structures. No parallel engine work.
 
 ## Commands
 
 ```bash
-npm install
-
+npm ci                  # install
+npm test                # full suite (node scripts/run-tests.mjs)
+npx tsc --noEmit        # typecheck (ship gate, with the suite)
+npx vite build          # production renderer build -> dist/renderer
+node scripts/build-play-page.mjs   # generate dist/play-page (the /play/ page)
 npm run dev             # Vite dev server
-npm run dev:electron    # Vite + Electron together
-npm run server          # AI proxy server only
-
-npm run build           # tsc && vite build
-npm run build:electron  # production Electron build
-npm run preview
-
-npm run lint            # ESLint over src
-npm run typecheck       # tsc --noEmit
-
-npm run deploy:hetzner  # deploy with rollback (see DEPLOY.md)
+npm run server          # game server (server/index.js)
 ```
 
-Deploy configuration is via environment (`FRONTEND_HOST`, `FRONTEND_USER`,
-`BACKEND_URL`, `FRONTEND_URL`) — see `DEPLOY.md` and the Hetzner notes in
-the repo.
+Deploy is scripted with rollback (`scripts/deploy-frontend-hetzner.sh`,
+`scripts/deploy-with-rollback.sh`): the bundle installs to the Hetzner
+webroot and the site stage (`/`, `/music/`, `/play/`) is re-installed after
+every bundle swap.
 
-## Docs in this repo
+## Honest notes
 
-`VISION.md` (foundational concepts), `ROADMAP.md` (structural milestones),
-`TODO.md` (immediate tasks), `MEMORY.md` (architectural observations),
-`CHANGELOG.md` (version/recovery history).
+- bob's game's Kickstarter campaign **failed** — it was not funded. Do not
+  describe it as funded anywhere.
+- AdSense reviewed bobsgame.com on Dec 29, 2026 and found it not ready to
+  show ads; nothing here promises ad revenue.
+- The bobsgame.com domain renews Jan 7, 2027 (DreamHost) — renewal is
+  Robert's hands-only item and is tracked outside this repo.
+- There is no Wikipedia article claim beyond Robert's own disclosed
+  conflict-of-interest edit requests.
 
-## Last significant activity
+## Layout
 
-- **2026-11-15** — v3.0.36: Hetzner live-only architecture, unified
-  ws.bobsgame.com AI routes, and live production cutover to bobsgame.com.
-- **2026-11-07** — Jules session merge; Electron single-instance locking
-  and tray notifications; AI proxy status reporting and dashboard controls.
-- **2026-11-06** — Electron system tray and consolidated dashboard UI
-  (v3.0.13 work); AI proxy ES-module compatibility fixes for Node v22.
-
-## License
-
-SEE LICENSE in package.json — all rights reserved unless a license file in
-the repo says otherwise.
-
-## Links
-
-- Game site: https://bobsgame.com
-- Author: https://robertpelloni.com
+- `src/renderer/` — the game (engine, scenes, editors, UI)
+- `src/main/` — Electron main process · `server/` — the Node game server
+- `site/` — the landing + music pages (installed to the webroot root)
+- `public/maps_v2/` — the 257-map world · `DESIGN_NOTES.md` — design canon
+- `archive/` — retired docs and code, kept for reference (nothing deleted)
+- `archive/docs-2026-12-29/` — the pre-rewrite operational runbooks and the
+  through-v3.1.67 README / ROADMAP / TODO / HANDOFF
