@@ -64,9 +64,16 @@ Open items only. Completed history through v3.1.67 is preserved at
 
 ## Queued builds (design settled, sequenced)
 
-- [ ] **House editor Stage 0** — accounts (magic link + Google +
-      username/password) + house persistence backend with cross-account
-      isolation proof. Then Stages 1–4 per ROADMAP Stage 4.
+- [x] **House editor Stage 0** — DONE Dec 30, 2026 (Robert ruled
+      build, board 33(a); shipped v3.2.0, commit 595e012c, LIVE):
+      accounts (magic link + Google + username/password, R1) + house
+      persistence backend (SQLite, server-sequenced op log, revision
+      gate, no furniture cap) with the cross-account isolation matrix
+      proven by 41 server acceptance tests + a live probe. Password
+      auth is live now; magic link + Google activate when Robert sets
+      RESEND_API_KEY/MAIL_FROM and GOOGLE_CLIENT_ID/SECRET in the
+      server env (until then both answer an honest 503). Next:
+      Stage 1 in-game editing.
 - [ ] **UI variation harness extension** — more per-surface layout
       variants (carried from the old TODO).
 - [ ] **Parity Stage 2 audit (storefront)** and **Stage 3 audit

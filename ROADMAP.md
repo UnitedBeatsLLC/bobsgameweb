@@ -45,10 +45,12 @@ direction for this stage's combat.
 Q5 ruled Dec 16, 2026: the persistent world is the target; today's
 Socket.io rooms are its first district. Build order inside the stage:
 
-- [ ] **House editor Stage 0** — authenticated accounts (magic link +
-      Google + username/password, ruled R1) and the house persistence
-      backend, proving cross-account isolation. This backend is also the
-      MMO's account foundation.
+- [x] **House editor Stage 0** — DONE Dec 30, 2026 (v3.2.0, live):
+      authenticated accounts (magic link + Google + username/password,
+      ruled R1) and the house persistence backend, cross-account
+      isolation proven (41-test server suite + live probe). Password
+      auth live; magic/Google activate on Robert's server-env
+      credentials. This backend is also the MMO's account foundation.
 - [ ] House editor Stage 1 — in-game single-player house editing
       (GENERIC1 set, R3), cloud-saved to the account, no session cap (the
       directive's "indefinitely").
