@@ -1163,3 +1163,34 @@ Effect on the build: gamelib is now the confirmed target catalog
 for the nD minigame library; Stage 2 (puzzle) re-measurement and
 builds draw their target list from the confirmed catalog. No code
 changes from this ruling alone.
+
+## 2026-12-30 — People and places stay paraphrases (board item 33(d))
+
+Robert's ruling (main chat, Dec 30, 2026, 22:36 EST, verbatim):
+**"Paraphrases — yes, keep them as they are"**
+
+This settles the paraphrase call, the last open half of board item
+33's design questions. It confirms the Dec 16, 2026 paraphrase
+principle as Robert stated it then, in his words: "the people and
+places, i tried to make them original and just have them influence
+the finished design and so they are not correct."
+
+What it decides:
+
+- The game's people and places are paraphrases from Robert's
+  memory — deliberately NOT accurate replicas of the real people
+  or the real geography (the starting neighborhood behind Bemis
+  Junior High, the childhood house at 42283, the McCray cast, and
+  every place drawn from them).
+- They are KEPT AS THEY ARE. No pass will "correct" the game's
+  geography, houses, or people toward surveyed reality; divergence
+  from the real places is the design, never an error to fix.
+- Lore blanks Robert left deliberate stay blank (which sister
+  Jennifer is; the Warcraft "Chris"), and the two spellings of the
+  childhood street in the record ("McCray" in his Dec 14 dictation,
+  "Mac-Rae" in his Dec 16 rendering) are NOT unilaterally resolved
+  — both stand as he gave them.
+
+Effect on the build: none directly — no map, sprite, or data
+changes follow from this ruling. It closes the question so future
+map and content work does not re-litigate it.
