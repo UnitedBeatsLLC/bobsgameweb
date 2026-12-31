@@ -904,6 +904,15 @@ export class MainMenuScene extends Scene {
 				prefetch: () => void import("./SettingsScene"),
 			},
 			{
+				label: "Account & My House",
+				description: "Sign in (password, email link, or Google) — your cloud house",
+				tooltip:
+					"Stage 0 accounts: sign in with username + password, an email magic link, or Google. Your persistent house (GENERIC1) saves to your account in the cloud; visiting is public, editing is invite-only.",
+				section: "system",
+				action: () => this.openAccount(),
+				prefetch: () => void import("./AccountScene"),
+			},
+			{
 				label: "Help & Controls Manual",
 				description: "Full keyboard, gamepad & Creation Studio guide",
 				tooltip:
@@ -2530,6 +2539,18 @@ export class MainMenuScene extends Scene {
 			this.app,
 			new SettingsScene({
 				name: "settings",
+				app: this.app,
+				camera: this.camera ?? undefined,
+			}),
+		);
+	}
+
+	private async openAccount(): Promise<void> {
+		const { AccountScene } = await import("./AccountScene");
+		SceneTransition.pushWithFade(
+			this.app,
+			new AccountScene({
+				name: "account",
 				app: this.app,
 				camera: this.camera ?? undefined,
 			}),

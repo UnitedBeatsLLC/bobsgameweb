@@ -14,9 +14,26 @@ import path from "path";
 import { Server } from "socket.io";
 import { fileURLToPath } from "url";
 import pako from "pako";
+import { openDb } from "./db.js";
+import { createStage0 } from "./stage0-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// ——— Stage 0: accounts + per-account houses (Dec 30, 2026) ———
+// Authenticated accounts (password / magic link / Google) and the
+// house persistence backend. A failure here must never take the game
+// server down: stage0 degrades to null and its routes simply 404.
+let stage0 = null;
+try {
+	stage0 = createStage0({
+		db: openDb(),
+		charactersDir: path.resolve(__dirname, "characters"),
+	});
+	console.log("[Stage0] accounts + houses enabled:", JSON.stringify(stage0.config()));
+} catch (err) {
+	console.warn("[Stage0] disabled:", err?.message || err);
+}
 
 /**
  * Resolve the canonical semantic version string from the root `VERSION.md`
@@ -422,6 +439,11 @@ const httpServer = createServer((req, res) => {
 		return;
 	}
 
+	// Stage 0 routes: /auth/*, /api/houses*, /api/claim-profile.
+	if (stage0 && stage0.handle(req, res)) {
+		return;
+	}
+
 	if (url === "/" || url.startsWith("/?")) {
 		res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
 		res.end("bob's game backend is running\n");
@@ -441,6 +463,7 @@ const httpServer = createServer((req, res) => {
 			version: SERVER_VERSION,
 			openaiConfigured: openai !== null,
 			memoryEnabled: memoriesTable !== null,
+			stage0: stage0 ? stage0.config() : { enabled: false },
 			port: PORT,
 			uptime: Math.floor(process.uptime()),
 			connections: typeof io !== "undefined" ? io.engine.clientsCount : 0,
@@ -1029,6 +1052,18 @@ process.on('SIGINT', () => { clearInterval(heartbeatInterval); });
 
 io.on("connection", (socket) => {
 	console.log("Player connected:", socket.id);
+	// Stage 0: a socket MAY present a session token (handshake auth or
+	// cookie). Signed-in sockets carry their account; guests play
+	// exactly as before — identity is additive, never required.
+	const stage0Account = stage0 ? stage0.accountForSocket(socket) : null;
+	if (stage0Account) {
+		socket.data.accountId = stage0Account.id;
+		socket.data.account = {
+			id: stage0Account.id,
+			username: stage0Account.username,
+			displayName: stage0Account.display_name,
+		};
+	}
 	lastMessageTimes.set(socket.id, {});
 	lastSeen.set(socket.id, Date.now());
 
@@ -2169,3 +2204,26 @@ httpServer.listen(PORT, HOST, () => {
 		`Leaderboard entries: marathon=${(leaderboards.marathon || []).length}, sprint=${(leaderboards.sprint || []).length}, ultra=${(leaderboards.ultra || []).length}`,
 	);
 });
+
+// Graceful shutdown (added Dec 30, 2026): until now the process had
+// no SIGTERM handler, so `systemctl stop` hung the full 90-second
+// stop timeout and systemd SIGKILLed a wedged process (journal,
+// Dec 30 17:39:40 UTC). Close sockets + HTTP promptly and exit; a
+// 5-second guard exits anyway if a close callback stalls.
+let shuttingDown = false;
+function gracefulShutdown(signal) {
+	if (shuttingDown) return;
+	shuttingDown = true;
+	console.log(`[Shutdown] ${signal} received; closing server…`);
+	const guard = setTimeout(() => process.exit(0), 5000);
+	guard.unref();
+	try {
+		io.close(() => {
+			httpServer.close(() => process.exit(0));
+		});
+	} catch {
+		process.exit(0);
+	}
+}
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));

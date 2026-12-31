@@ -4,6 +4,8 @@ import { EventEmitter } from 'eventemitter3';
 export interface TextInputStyle {
   width: number;
   height: number;
+  /** Mask the displayed text with bullets (the value itself is unchanged). */
+  password?: boolean;
   backgroundColor?: number;
   borderColor?: number;
   borderWidth?: number;
@@ -18,6 +20,7 @@ export interface TextInputStyle {
 const DEFAULT_STYLE: Required<TextInputStyle> = {
   width: 200,
   height: 40,
+  password: false,
   backgroundColor: 0x222222,
   borderColor: 0x555555,
   borderWidth: 2,
@@ -150,7 +153,7 @@ export class TextInput extends EventEmitter {
 
   set value(val: string) {
     this._value = val;
-    this.textElement.text = this._value;
+    this.textElement.text = this.style.password ? "•".repeat(val.length) : val;
     this.placeholderElement.visible = this._value.length === 0;
     this.emit('change', this._value);
   }
